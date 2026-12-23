@@ -1,0 +1,450 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import PuzzleMap from '#lib/components/PuzzleMap.svelte';
+	import RankBars from '#lib/components/RankBars.svelte';
+	import Treemap from '#lib/components/Treemap.svelte';
+	import HeroBumi from '#lib/components/HeroBumi.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import ChangeBars from '#lib/components/ChangeBars.svelte';
+	import { parallax } from '#lib/actions/parallax';
+	import IconArrow from '~icons/material-symbols/arrow-forward-rounded';
+	import IconReplay from '~icons/material-symbols/replay-rounded';
+	import IconTable from '~icons/material-symbols/table-rows-rounded';
+	import IconChart from '~icons/material-symbols/bar-chart-rounded';
+	import IconGroups from '~icons/material-symbols/groups-rounded';
+	import IconMap from '~icons/material-symbols/map-rounded';
+	import IconSchool from '~icons/material-symbols/school-rounded';
+	import IconBank from '~icons/material-symbols/account-balance-rounded';
+	import {
+		kecamatan,
+		terpadat,
+		kepadatanKabupaten,
+		fmt,
+		TAHUN_DATA,
+		totalPenduduk,
+		totalLuas,
+		tigaTerpadat,
+		periodeOpsi,
+		perubahan,
+		perubahanKabupaten,
+		fmtPersen,
+		jenisData
+	} from '#lib/data/kecamatan';
+
+	let selected = $state(terpadat.nama);
+	let hovered = $state<string | null>(null);
+	let replay = $state(0);
+	let tabel = $state(false);
+
+	const aktifNama = $derived(hovered ?? selected);
+	const aktif = $derived(kecamatan.find((k) => k.nama === aktifNama)!);
+	const terpilih = $derived(kecamatan.find((k) => k.nama === selected)!);
+	const kali = $derived(fmt(aktif.kepadatan / kepadatanKabupaten, 1));
+	const rasio = fmt(kecamatan[0].kepadatan / kecamatan[1].kepadatan, 1);
+
+	// Angka besar menghitung naik saat peta menyatu; hover/pilih = transisi singkat
+	let tampil = $state(0);
+	let lastReplay = -1;
+	$effect(() => {
+		const target = aktif.kepadatan;
+		const r = replay;
+		const awal = r !== lastReplay;
+		lastReplay = r;
+		const mulai = awal ? 0 : untrack(() => tampil);
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			tampil = target;
+			return;
+		}
+		const dur = awal ? 1600 : 450;
+		const delay = awal ? 700 : 0;
+		const t0 = performance.now();
+		let raf = 0;
+		const step = (t: number) => {
+			const p = Math.min(1, Math.max(0, (t - t0 - delay) / dur));
+			tampil = Math.round(mulai + (target - mulai) * (1 - Math.pow(1 - p, 3)));
+			if (p < 1) raf = requestAnimationFrame(step);
+		};
+		if (awal) tampil = 0;
+		raf = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(raf);
+	});
+
+	const topik = [
+		{ n: '01', nama: 'Kependudukan', kelas: 'bg-signal text-on-signal', ikon: IconGroups },
+		{ n: '02', nama: 'Wilayah', kelas: 'bg-cobalt text-on-cobalt', ikon: IconMap },
+		{ n: '03', nama: 'Pendidikan', kelas: 'bg-sun text-on-sun', ikon: IconSchool },
+		{ n: '04', nama: 'Anggaran', kelas: 'bg-iris text-on-iris', ikon: IconBank }
+	];
+
+	// Perubahan penduduk antar tahun (hanya tampil bila data punya >= 2 tahun)
+	const ada = periodeOpsi.length > 0;
+	let periodeVal = $state(periodeOpsi[periodeOpsi.length - 1]?.value ?? '');
+	let metrik = $state<'persen' | 'jiwa'>('persen');
+	let tabelUbah = $state(false);
+	const periode = $derived(periodeOpsi.find((p) => p.value === periodeVal) ?? periodeOpsi[0]);
+	const baris = $derived(perubahan(periode.dari, periode.ke));
+	const kab = $derived(perubahanKabupaten(periode.dari, periode.ke));
+	const lama = $derived(periode.ke - periode.dari);
+	const tercepat = $derived(baris[0]);
+	const terlambat = $derived(baris[baris.length - 1]);
+	const menyusut = $derived(baris.filter((r) => r.selisih < 0).length);
+	const barisAktif = $derived(baris.find((r) => r.nama === aktifNama) ?? baris[0]);
+	const proyeksiDalam = $derived(
+		[periode.dari, periode.ke].filter((t) => jenisData(t) === 'proyeksi')
+	);
+	const opsiPeriode = periodeOpsi.map((p) => ({ value: p.value, label: p.label }));
+	const tanda = (n: number) => (n > 0 ? '+' : '');
+
+	const opsiKecamatan = [...kecamatan]
+		.sort((a, b) => a.nama.localeCompare(b.nama))
+		.map((k) => ({ value: k.nama, label: `Kec. ${k.nama}` }));
+</script>
+
+<!-- 1 · Pembuka -->
+<section id="beranda" class="relative isolate border-b border-line">
+	<HeroBumi />
+	<div class="mx-auto max-w-[1200px] px-6 pt-28 pb-14 lg:pt-32">
+		<div class="grid gap-8 lg:min-h-[62svh] lg:content-center">
+			<div>
+				<!-- <p class="kicker inline-block border-2 border-ink px-3 py-1">
+					Data {TAHUN_DATA} · 18 kecamatan
+				</p> -->
+				<h1
+					class="mt-5 text-[clamp(56px,9.5vw,128px)] leading-[0.88] font-extrabold tracking-[-0.045em]"
+				>
+					Purbalingga<br />Perwira
+				</h1>
+				<!-- <p class="mt-8 max-w-md border-l-4 border-signal pl-5 text-lg leading-snug text-muted">
+					Kecamatan mana yang paling padat, dan seberapa jauh bedanya dengan yang lain? Arahkan
+					kursor ke peta atau bar untuk melihat angkanya.
+				</p> -->
+			</div>
+		</div>
+
+		<dl class="mt-12 grid grid-cols-3 border-y border-line">
+			{#each [{ v: fmt(totalPenduduk), l: `Penduduk tercatat ${TAHUN_DATA}` }, { v: '18', l: 'Kecamatan' }, { v: fmt(totalLuas, 1), l: 'Kilometer persegi' }] as s, i (s.l)}
+				<div class="py-5 {i > 0 ? 'border-l border-line pl-4 sm:pl-8' : ''}">
+					<dd class="num text-[clamp(22px,4.4vw,56px)] leading-none font-medium tracking-[-0.05em]">
+						{s.v}
+					</dd>
+					<dt class="kicker mt-2 text-muted">{s.l}</dt>
+				</div>
+			{/each}
+		</dl>
+
+		<div class="mt-12 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+			<div>
+				<p class="kicker text-muted">
+					<span
+						class="mr-2 inline-block size-2.5 align-middle"
+						style="background:{aktif.nama === selected ? 'var(--t-signal)' : 'var(--t-cobalt)'}"
+					></span>
+					Kec. {aktif.nama} · peringkat {aktif.rank} dari 18
+				</p>
+				<p
+					class="num text-[clamp(88px,15vw,200px)] leading-[0.9] font-medium tracking-[-0.07em] text-signal"
+					aria-live="polite"
+				>
+					{fmt(tampil)}
+				</p>
+				<p class="num mt-3 text-sm text-muted">
+					jiwa per km² · {kali}× rata-rata kabupaten ({fmt(kepadatanKabupaten)})
+				</p>
+				<button
+					type="button"
+					class="kicker mt-8 inline-flex items-center gap-2 border border-line bg-paper/70 px-4 py-2.5 hover:border-ink"
+					onclick={() => replay++}
+				>
+					<IconReplay class="size-4" /> Susun ulang peta
+				</button>
+			</div>
+
+			<div use:parallax={{ kecepatan: -0.05 }}>
+				<PuzzleMap
+					{selected}
+					{hovered}
+					{replay}
+					onselect={(n: string) => (selected = n)}
+					onhover={(n: string | null) => (hovered = n)}
+				/>
+				<p class="kicker mt-4 text-center text-muted">Klik atau tab pada kecamatan untuk memilih</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- 2 · Kependudukan: bar isometrik + kartu anotasi -->
+<section id="kependudukan" class="border-b border-line">
+	<div class="mx-auto max-w-[1200px] px-6 py-16">
+		<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+			<span class="inline-block bg-signal px-4 py-1 text-on-signal">Kependudukan</span>
+		</h2>
+		<p class="mt-5 max-w-xl text-lg leading-snug text-muted">
+			Kepadatan berarti penduduk dibagi luas wilayah. Wilayah yang luas belum tentu padat, dan
+			sebaliknya.
+		</p>
+
+		<div class="mt-12 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+			<RankBars
+				{selected}
+				{hovered}
+				{tabel}
+				onselect={(n: string) => (selected = n)}
+				onhover={(n: string | null) => (hovered = n)}
+			/>
+
+			<aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Catatan grafik">
+				<div class="border-2 border-ink bg-surface p-6">
+					<p class="kicker inline-block bg-cobalt px-2 py-0.5 text-on-cobalt">Kepadatan</p>
+					<p class="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">
+						Kec. {kecamatan[0].nama}
+						{rasio}× lebih padat daripada peringkat kedua, {kecamatan[1].nama}.
+					</p>
+					<dl class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted">Dipilih</dt>
+							<dd class="font-semibold">Kec. {aktif.nama}</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted">Kepadatan</dt>
+							<dd class="num">{fmt(aktif.kepadatan)} jiwa/km²</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted">Dibanding rata-rata</dt>
+							<dd class="num">{kali}×</dd>
+						</div>
+					</dl>
+					<button
+						type="button"
+						class="kicker mt-6 flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 text-paper hover:opacity-90"
+						aria-pressed={tabel}
+						onclick={() => (tabel = !tabel)}
+					>
+						{#if tabel}<IconChart class="size-4" /> Lihat grafik{:else}<IconTable class="size-4" /> Lihat
+							tabel data{/if}
+					</button>
+					<a
+						href={resolve('/kecamatan/[slug]', { slug: aktif.slug })}
+						class="kicker mt-3 flex w-full items-center justify-center gap-2 border-2 border-ink px-4 py-3 hover:bg-ink hover:text-paper"
+					>
+						Buka halaman Kec. {aktif.nama}
+						<IconArrow class="size-4" />
+					</a>
+				</div>
+			</aside>
+		</div>
+	</div>
+</section>
+
+{#if ada}
+	<!-- 2b · Perubahan penduduk antar tahun -->
+	<section id="perubahan" class="border-b border-line">
+		<div class="mx-auto max-w-[1200px] px-6 py-16">
+			<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+				<span class="inline-block bg-iris px-4 py-1 text-on-iris">Perubahan</span>
+			</h2>
+			<p class="mt-5 max-w-xl text-lg leading-snug text-muted">
+				Penduduk tiap kecamatan tidak bergerak sama cepat. Pilih rentang tahun untuk melihat siapa
+				yang bertambah, siapa yang berkurang.
+			</p>
+
+			<div class="mt-10 flex flex-wrap items-end gap-6">
+				<div>
+					<span class="kicker block text-muted">Rentang tahun</span>
+					<div class="mt-2">
+						<Select
+							bind:value={periodeVal}
+							opsi={opsiPeriode}
+							label="Rentang tahun"
+							class="w-72 border-2 border-ink bg-paper px-4 py-3 text-lg font-semibold text-ink hover:bg-ink/5 data-[state=open]:bg-ink/5"
+						/>
+					</div>
+				</div>
+				<div role="group" aria-label="Ukuran perubahan" class="flex border-2 border-ink">
+					{#each [{ v: 'persen', l: 'Persen' }, { v: 'jiwa', l: 'Jiwa' }] as m (m.v)}
+						<button
+							type="button"
+							class="kicker px-4 py-3 {metrik === m.v ? 'bg-ink text-paper' : 'hover:bg-ink/5'}"
+							aria-pressed={metrik === m.v}
+							onclick={() => (metrik = m.v as 'persen' | 'jiwa')}
+						>
+							{m.l}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<div class="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+				<ChangeBars
+					{baris}
+					{metrik}
+					{selected}
+					{hovered}
+					tabel={tabelUbah}
+					dari={periode.dari}
+					ke={periode.ke}
+					onselect={(n: string) => (selected = n)}
+					onhover={(n: string | null) => (hovered = n)}
+				/>
+
+				<aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Catatan grafik perubahan">
+					<div class="border-2 border-ink bg-surface p-6">
+						<p class="kicker inline-block bg-iris px-2 py-0.5 text-on-iris">
+							{periode.dari} → {periode.ke}
+						</p>
+						<p class="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">
+							Kec. {tercepat.nama} tumbuh paling cepat: {fmtPersen(tercepat.persen)} dalam {lama} tahun.
+						</p>
+						<p class="mt-3 text-base leading-snug">
+							{#if terlambat.persen < 0}
+								Paling dalam menyusut: Kec. {terlambat.nama} ({fmtPersen(terlambat.persen)}).
+							{:else}
+								Paling lambat: Kec. {terlambat.nama} ({fmtPersen(terlambat.persen)}).
+							{/if}
+							{#if menyusut > 0}
+								{menyusut} dari 18 kecamatan berkurang penduduknya.
+							{:else}
+								Semua kecamatan bertambah penduduknya.
+							{/if}
+						</p>
+						<dl class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted">Kabupaten</dt>
+								<dd class="num">
+									{fmt(kab.dari)} → {fmt(kab.ke)} ({fmtPersen(kab.persen)})
+								</dd>
+							</div>
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted">Dipilih</dt>
+								<dd class="font-semibold">Kec. {barisAktif.nama}</dd>
+							</div>
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted">Selisih</dt>
+								<dd class="num">{tanda(barisAktif.selisih)}{fmt(barisAktif.selisih)} jiwa</dd>
+							</div>
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted">Per tahun</dt>
+								<dd class="num">{fmtPersen(barisAktif.pertahun, 2)}</dd>
+							</div>
+						</dl>
+						{#if proyeksiDalam.length > 0}
+							<p class="mt-4 border-l-4 border-sun pl-3 text-sm leading-snug text-muted">
+								Angka {proyeksiDalam.join(' dan ')} adalah proyeksi BPS (perkiraan), bukan hasil pencacahan
+								langsung. Perubahan di sini mengikuti asumsi proyeksi itu.
+							</p>
+						{/if}
+						<button
+							type="button"
+							class="kicker mt-6 flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 text-paper hover:opacity-90"
+							aria-pressed={tabelUbah}
+							onclick={() => (tabelUbah = !tabelUbah)}
+						>
+							{#if tabelUbah}<IconChart class="size-4" /> Lihat grafik{:else}<IconTable
+									class="size-4"
+								/> Lihat tabel data{/if}
+						</button>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+{/if}
+
+<!-- 3 · Kutipan besar, dihitung dari data -->
+<section class="border-b border-line">
+	<div class="mx-auto max-w-[1000px] px-6 py-20 text-center">
+		<p class="text-[clamp(26px,4.2vw,52px)] leading-[1.12] font-extrabold tracking-[-0.03em]">
+			“{fmt(tigaTerpadat.pendudukPersen, 0)}% penduduk tinggal di tiga kecamatan terpadat, yang
+			hanya mencakup
+			{fmt(tigaTerpadat.luasPersen, 0)}% luas wilayah.”
+		</p>
+		<p class="kicker mt-6 text-muted">
+			{tigaTerpadat.nama.join(' · ')} · dihitung dari data {TAHUN_DATA}
+		</p>
+	</div>
+</section>
+
+<!-- 4 · Wilayah: pita kuning, profil + treemap -->
+<section id="wilayah" class="bg-sun text-on-sun">
+	<div class="mx-auto max-w-[1200px] px-6 py-16">
+		<div class="flex flex-wrap items-end justify-between gap-6">
+			<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+				Wilayah
+			</h2>
+			<div>
+				<span class="kicker block opacity-70" id="label-kec">Ganti kecamatan</span>
+				<div class="mt-2">
+					<Select
+						bind:value={selected}
+						opsi={opsiKecamatan}
+						label="Ganti kecamatan"
+						class="w-64 border-2 border-on-sun bg-transparent px-4 py-3 text-lg font-semibold text-on-sun hover:bg-on-sun/10 data-[state=open]:bg-on-sun/10"
+					/>
+				</div>
+			</div>
+		</div>
+
+		<div class="mt-10 grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:items-start">
+			<div>
+				<h3 class="text-3xl font-extrabold tracking-[-0.03em]">Kec. {terpilih.nama}</h3>
+				<a
+					href={resolve('/kecamatan/[slug]', { slug: terpilih.slug })}
+					class="kicker mt-3 inline-flex items-center gap-2 border-b-2 border-on-sun pb-0.5 hover:opacity-70"
+				>
+					Halaman lengkap + kartu bagikan <IconArrow class="size-4" />
+				</a>
+				<dl class="mt-6 grid grid-cols-2 border-t-2 border-on-sun">
+					{#each [{ l: 'Kepadatan', v: fmt(terpilih.kepadatan), s: `jiwa/km² · #${terpilih.rank} dari 18` }, { l: `Penduduk ${TAHUN_DATA}`, v: fmt(terpilih.penduduk), s: `${fmt((terpilih.penduduk / totalPenduduk) * 100, 1)}% kabupaten` }, { l: 'Luas wilayah', v: fmt(terpilih.luas, 1), s: `km² · ${fmt((terpilih.luas / totalLuas) * 100, 1)}% kabupaten` }, { l: 'Jumlah desa', v: '—', s: 'menunggu data BPS' }] as c, i (c.l)}
+						<div class="border-b-2 border-on-sun py-5 {i % 2 ? 'border-l-2 pl-5' : 'pr-5'}">
+							<dt class="kicker opacity-70">{c.l}</dt>
+							<dd
+								class="num mt-2 text-[clamp(28px,4vw,48px)] leading-none font-medium tracking-[-0.05em]"
+							>
+								{c.v}
+							</dd>
+							<dd class="num mt-1 text-xs opacity-75">{c.s}</dd>
+						</div>
+					{/each}
+				</dl>
+			</div>
+
+			<div>
+				<p class="kicker mb-3 opacity-70">Sebaran penduduk · luas ubin sebanding jumlah penduduk</p>
+				<Treemap
+					{selected}
+					{hovered}
+					onselect={(n: string) => (selected = n)}
+					onhover={(n: string | null) => (hovered = n)}
+				/>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- 5 · Jelajahi topik lain -->
+<section class="border-b border-line">
+	<div class="mx-auto max-w-[1200px] px-6 py-16">
+		<h2 class="text-[clamp(32px,5vw,64px)] leading-none font-extrabold tracking-[-0.04em]">
+			Jelajahi topik lain
+		</h2>
+		<p class="mt-3 text-muted">Topik berikut sedang disiapkan.</p>
+		<ul class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+			{#each topik as t (t.n)}
+				{@const Ikon = t.ikon}
+				<li class="relative aspect-square p-5 {t.kelas}">
+					<span class="num text-sm opacity-80">{t.n}</span>
+					<Ikon class="absolute bottom-12 left-4 size-8 opacity-90 sm:bottom-16 sm:left-5 sm:size-14" />
+					<span
+						class="absolute bottom-4 left-4 text-[clamp(0.9rem,4.6vw,1.5rem)] sm:bottom-5 sm:left-5 font-extrabold tracking-[-0.03em] sm:text-3xl"
+					>
+						{t.nama}
+					</span>
+					<span class="kicker absolute top-5 right-5 border border-current px-2 py-0.5">
+						Segera
+					</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+</section>

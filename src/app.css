@@ -1,0 +1,287 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* Tailwind utilities membaca token semantik; tema hanya mengganti nilai --t-* */
+@theme {
+	--font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+	--color-paper: var(--t-paper);
+	--color-surface: var(--t-surface);
+	--color-ink: var(--t-ink);
+	--color-muted: var(--t-muted);
+	--color-line: var(--t-line);
+	--color-signal: var(--t-signal);
+	--color-cobalt: var(--t-cobalt);
+	--color-iris: var(--t-iris);
+	--color-sun: var(--t-sun);
+	--color-on-sun: var(--t-on-sun);
+	--color-on-signal: var(--t-on-signal);
+	--color-on-cobalt: var(--t-on-cobalt);
+	--color-on-iris: var(--t-on-iris);
+}
+
+/*
+ * TEMA. Cara menambah: salin satu blok di bawah, ganti id dan 9 warna dasarnya, daftarkan id/label
+ * di src/lib/themes.ts, lalu jalankan `python3 scripts/cek_kontras.py` (harus lulus semua).
+ * Semua komponen hanya memakai token ini; tidak ada hex di komponen.
+ *   paper/surface = latar halaman / kartu      ink/muted/line = teks utama / sekunder / garis
+ *   signal = aksen utama (sisi atas bar, kecamatan terpilih, angka besar)
+ *   cobalt = badan bar dan keping peta         iris = aksen sekunder (ubin topik)
+ *   sun    = pita "Wilayah"                    on-* = warna teks di atas aksen tsb
+ * Pemilih tema memakai blok ini juga: tiap kotak contoh diberi data-theme sendiri.
+ */
+/* Malam */
+:root,
+[data-theme='malam'] {
+	--t-paper: #2b2926;
+	--t-surface: #353230;
+	--t-ink: #f5f0e6;
+	--t-muted: #aaa397;
+	--t-line: #48443e;
+	--t-signal: #ff6a1f;
+	--t-cobalt: #4a80f0;
+	--t-iris: #9a78f7;
+	--t-sun: #ffc21a;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Siang */
+[data-theme='siang'] {
+	--t-paper: #f4efe4;
+	--t-surface: #ebe5d6;
+	--t-ink: #1f1d1a;
+	--t-muted: #5b554c;
+	--t-line: #d6cebd;
+	--t-signal: #c44309;
+	--t-cobalt: #2d60d6;
+	--t-iris: #6a45d8;
+	--t-sun: #ffc21a;
+	--t-on-signal: #ffffff;
+	--t-on-cobalt: #ffffff;
+	--t-on-iris: #ffffff;
+	--t-on-sun: #1b1916;
+	color-scheme: light;
+}
+
+/* Tokyo Night */
+[data-theme='tokyo'] {
+	--t-paper: #1a1b26;
+	--t-surface: #24283b;
+	--t-ink: #c0caf5;
+	--t-muted: #9aa5ce;
+	--t-line: #3b4261;
+	--t-signal: #ff9e64;
+	--t-cobalt: #7aa2f7;
+	--t-iris: #bb9af7;
+	--t-sun: #e0af68;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Catppuccin Mocha */
+[data-theme='mocha'] {
+	--t-paper: #1e1e2e;
+	--t-surface: #313244;
+	--t-ink: #cdd6f4;
+	--t-muted: #a6adc8;
+	--t-line: #45475a;
+	--t-signal: #fab387;
+	--t-cobalt: #89b4fa;
+	--t-iris: #cba6f7;
+	--t-sun: #f9e2af;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Gruvbox */
+[data-theme='gruvbox'] {
+	--t-paper: #282828;
+	--t-surface: #3c3836;
+	--t-ink: #ebdbb2;
+	--t-muted: #b8aa95;
+	--t-line: #504945;
+	--t-signal: #fe8019;
+	--t-cobalt: #83a598;
+	--t-iris: #d3869b;
+	--t-sun: #fabd2f;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Nord */
+[data-theme='nord'] {
+	--t-paper: #2e3440;
+	--t-surface: #3b4252;
+	--t-ink: #eceff4;
+	--t-muted: #a8b3c7;
+	--t-line: #4c566a;
+	--t-signal: #d08770;
+	--t-cobalt: #81a1c1;
+	--t-iris: #b48ead;
+	--t-sun: #ebcb8b;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Rosé Pine */
+[data-theme='rosepine'] {
+	--t-paper: #191724;
+	--t-surface: #1f1d2e;
+	--t-ink: #e0def4;
+	--t-muted: #908caa;
+	--t-line: #403d52;
+	--t-signal: #eb6f92;
+	--t-cobalt: #9ccfd8;
+	--t-iris: #c4a7e7;
+	--t-sun: #f6c177;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Everforest */
+[data-theme='everforest'] {
+	--t-paper: #2d353b;
+	--t-surface: #343f44;
+	--t-ink: #d3c6aa;
+	--t-muted: #a6b2a9;
+	--t-line: #475258;
+	--t-signal: #e69875;
+	--t-cobalt: #7fbbb3;
+	--t-iris: #d699b6;
+	--t-sun: #dbbc7f;
+	--t-on-signal: #1b1916;
+	--t-on-cobalt: #1b1916;
+	--t-on-iris: #1b1916;
+	--t-on-sun: #1b1916;
+	color-scheme: dark;
+}
+
+/* Catppuccin Latte */
+[data-theme='latte'] {
+	--t-paper: #eff1f5;
+	--t-surface: #e6e9ef;
+	--t-ink: #4c4f69;
+	--t-muted: #5c5f77;
+	--t-line: #ccd0da;
+	--t-signal: #c4510a;
+	--t-cobalt: #1e66f5;
+	--t-iris: #8839ef;
+	--t-sun: #df8e1d;
+	--t-on-signal: #ffffff;
+	--t-on-cobalt: #ffffff;
+	--t-on-iris: #ffffff;
+	--t-on-sun: #1b1916;
+	color-scheme: light;
+}
+
+@layer base {
+	html {
+		background: var(--t-paper);
+		color: var(--t-ink);
+		font-family: var(--font-display);
+		scroll-padding-top: 6.5rem; /* ruang untuk navbar fixed saat lompat ke #bagian */
+		/* sisi samping balok isometrik: turunan dari token, jadi otomatis ikut tema */
+		--t-side: color-mix(in oklab, var(--t-muted) 65%, var(--t-paper));
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+	body {
+		min-height: 100dvh;
+	}
+	.num {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+	.kicker {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+	:focus-visible {
+		outline: 2px solid var(--t-signal);
+		outline-offset: 2px;
+	}
+}
+
+/* Scrollbar bertema: Chrome/Edge/Safari lewat pseudo-elemen, Firefox lewat scrollbar-color */
+@supports selector(::-webkit-scrollbar) {
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+	::-webkit-scrollbar-track {
+		background: var(--t-paper);
+	}
+	::-webkit-scrollbar-thumb {
+		background: color-mix(in oklab, var(--t-muted) 55%, var(--t-paper));
+		border: 3px solid var(--t-paper);
+		border-radius: 999px;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: var(--t-signal);
+	}
+	::-webkit-scrollbar-corner {
+		background: var(--t-paper);
+	}
+	/* di dalam panel/dropdown: latar mengikuti permukaan panel */
+	.scroll-panel::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	.scroll-panel::-webkit-scrollbar-thumb {
+		border-color: var(--t-surface);
+	}
+}
+@supports not selector(::-webkit-scrollbar) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklab, var(--t-muted) 55%, var(--t-paper)) var(--t-paper);
+	}
+	.scroll-panel {
+		scrollbar-color: color-mix(in oklab, var(--t-muted) 55%, var(--t-surface)) transparent;
+	}
+}
+
+/* Animasi masuk untuk panel dropdown */
+@keyframes pop {
+	from {
+		opacity: 0;
+		translate: 0 -6px;
+		scale: 0.98;
+	}
+}
+.pop {
+	animation: pop 140ms ease-out;
+	transform-origin: top;
+}
+@media (prefers-reduced-motion: reduce) {
+	.pop {
+		animation: none;
+	}
+}

@@ -1,0 +1,205 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import ThemePicker from './ThemePicker.svelte';
+	import IconGroups from '~icons/material-symbols/groups-rounded';
+	import IconTrend from '~icons/material-symbols/trending-up-rounded';
+	import { tahunList } from '#lib/data/kecamatan';
+	import IconMap from '~icons/material-symbols/map-rounded';
+	import IconBank from '~icons/material-symbols/account-balance-rounded';
+	import IconSchool from '~icons/material-symbols/school-rounded';
+	import IconMenu from '~icons/material-symbols/menu-rounded';
+	import IconClose from '~icons/material-symbols/close-rounded';
+
+	// siap = bagiannya sudah ada di halaman; yang belum ditampilkan nonaktif, bukan tautan mati
+	const nav: {
+		id: string;
+		label: string;
+		ikon: typeof IconGroups;
+		siap: boolean;
+		topik?: string;
+	}[] = [
+		{ id: 'kependudukan', label: 'Kependudukan', ikon: IconGroups, siap: true },
+		// hanya ada bila data punya lebih dari satu tahun
+		...(tahunList.length > 1
+			? [{ id: 'perubahan', label: 'Perubahan', ikon: IconTrend, siap: true }]
+			: []),
+		{ id: 'wilayah', label: 'Wilayah', ikon: IconMap, siap: true },
+		{ id: 'anggaran', label: 'Anggaran', ikon: IconBank, siap: false },
+		{
+			id: 'pendidikan',
+			label: 'Pendidikan',
+			ikon: IconSchool,
+			siap: false,
+			topik: 'pendidikan'
+		}
+	];
+
+	const aktif = (n: (typeof nav)[number]) =>
+		n.topik ? page.params.topik === n.topik : aktifId === n.id;
+
+	let aktifId = $state('beranda');
+	let bergulir = $state(false);
+	let progres = $state(0);
+	let menu = $state(false);
+
+	onMount(() => {
+		let menunggu = false;
+		const hitung = () => {
+			menunggu = false;
+			bergulir = window.scrollY > 8;
+			const maks = document.documentElement.scrollHeight - window.innerHeight;
+			progres = maks > 0 ? Math.min(1, window.scrollY / maks) : 0;
+		};
+		const saatScroll = () => {
+			if (!menunggu) {
+				menunggu = true;
+				requestAnimationFrame(hitung);
+			}
+		};
+		hitung();
+		window.addEventListener('scroll', saatScroll, { passive: true });
+		window.addEventListener('resize', saatScroll, { passive: true });
+
+		// Scrollspy: bagian yang melintasi garis ~40% dari atas layar dianggap aktif
+		const io = new IntersectionObserver(
+			(entri) => {
+				for (const e of entri) if (e.isIntersecting) aktifId = e.target.id;
+			},
+			{ rootMargin: '-40% 0px -55% 0px' }
+		);
+		for (const id of ['beranda', ...nav.filter((n) => n.siap).map((n) => n.id)]) {
+			const el = document.getElementById(id);
+			if (el) io.observe(el);
+		}
+		return () => {
+			window.removeEventListener('scroll', saatScroll);
+			window.removeEventListener('resize', saatScroll);
+			io.disconnect();
+		};
+	});
+</script>
+
+<svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (menu = false)} />
+
+<header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
+	<div
+		class="relative mx-auto max-w-[1200px] border border-line shadow-lg shadow-black/15 backdrop-blur-xl transition-[background-color] duration-200 {menu
+			? 'rounded-3xl bg-surface'
+			: bergulir
+				? 'rounded-full bg-surface/75'
+				: 'rounded-full bg-surface/45'}"
+	>
+		<div class="mx-auto flex h-[4.5rem] items-center justify-between gap-3 pr-3 pl-4">
+			<a
+				href="{resolve('/')}#beranda"
+				class="flex items-center gap-2 text-lg font-extrabold tracking-tight"
+			>
+				<span class="grid size-11 place-items-center rounded-full bg-signal text-on-signal">
+					<IconMap class="size-6" />
+				</span>
+				<span class="md:hidden lg:inline">Data Perwira</span>
+			</a>
+
+			<nav
+				class="hidden items-center gap-1 text-xs font-medium md:flex"
+				aria-label="Bagian halaman"
+			>
+				{#each nav as n (n.id)}
+					{@const Ikon = n.ikon}
+					{#if n.siap}
+						{@const kelas = `flex flex-col items-center gap-1 rounded-2xl px-3 py-2 transition-colors hover:bg-ink/10 hover:text-ink ${aktif(n) ? 'bg-signal/15 text-ink' : 'text-muted'}`}
+						{#snippet isi()}
+							<Ikon class="size-[22px]" />{n.label}
+						{/snippet}
+						{#if n.topik}
+							<a
+								href={resolve('/topik/[topik]', { topik: n.topik })}
+								aria-current={aktif(n) ? 'location' : undefined}
+								class={kelas}
+							>
+								{@render isi()}
+							</a>
+						{:else}
+							<a
+								href="{resolve('/')}#{n.id}"
+								aria-current={aktif(n) ? 'location' : undefined}
+								class={kelas}
+							>
+								{@render isi()}
+							</a>
+						{/if}
+					{:else}
+						<span
+							class="flex cursor-not-allowed flex-col items-center gap-1 px-3 py-2 text-muted/60"
+							aria-disabled="true"
+							title="Segera hadir"
+						>
+							<Ikon class="size-[22px]" />{n.label}
+						</span>
+					{/if}
+				{/each}
+			</nav>
+
+			<div class="flex items-center gap-2">
+				<ThemePicker />
+				<button
+					type="button"
+					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink md:hidden"
+					aria-label={menu ? 'Tutup menu' : 'Buka menu'}
+					aria-expanded={menu}
+					aria-controls="menu-mobil"
+					onclick={() => (menu = !menu)}
+				>
+					{#if menu}<IconClose class="size-6" />{:else}<IconMenu class="size-6" />{/if}
+				</button>
+			</div>
+		</div>
+
+		{#if menu}
+			<nav
+				id="menu-mobil"
+				class="border-t border-line px-6 py-3 md:hidden"
+				aria-label="Bagian halaman"
+			>
+				<ul>
+					{#each nav as n (n.id)}
+						{@const Ikon = n.ikon}
+						<li>
+							{#if n.siap}
+								{@const kelasM = `flex items-center gap-3 py-3 text-lg font-bold ${aktif(n) ? 'text-signal' : ''}`}
+								{#if n.topik}
+									<a
+										href={resolve('/topik/[topik]', { topik: n.topik })}
+										onclick={() => (menu = false)}
+										class={kelasM}
+									>
+										<Ikon class="size-6" />{n.label}
+									</a>
+								{:else}
+									<a href="{resolve('/')}#{n.id}" onclick={() => (menu = false)} class={kelasM}>
+										<Ikon class="size-6" />{n.label}
+									</a>
+								{/if}
+							{:else}
+								<span
+									class="flex items-center gap-3 py-3 text-lg font-bold text-muted/70"
+									aria-disabled="true"
+								>
+									<Ikon class="size-6" />{n.label}
+									<span class="kicker ml-auto border border-current px-2 py-0.5">Segera</span>
+								</span>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
+
+		<!-- Indikator progres baca -->
+		<div class="absolute inset-x-9 -bottom-px h-0.5" aria-hidden="true">
+			<div class="h-full origin-left bg-signal" style="transform: scaleX({progres})"></div>
+		</div>
+	</div>
+</header>
