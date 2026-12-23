@@ -3,12 +3,7 @@
 	import bumi from '#lib/data/bumi.json';
 	import { kecamatan, viewBox } from '#lib/data/kecamatan';
 
-	type Bumi = {
-		dunia: number[][][];
-		nusa: number[][][];
-		jawa: number[][][];
-	};
-	const dataBumi = bumi as unknown as Bumi;
+	const dataBumi = bumi;
 	const [, , W, H] = viewBox;
 	// pusat & lebar Purbalingga (derajat, perkiraan) untuk menempelkan peta ke bola dunia
 	const LON = 109.38,
@@ -161,11 +156,8 @@
 			c.globalAlpha = 0.5 - 0.2 * halus(0.7, 1, zoom);
 			c.fillStyle = warna.cobalt;
 			c.beginPath();
-			for (const ring of zoom < 0.25
-				? dataBumi.dunia
-				: zoom < 0.6
-					? dataBumi.nusa
-					: dataBumi.jawa) garis(ring);
+			for (const ring of zoom < 0.25 ? dataBumi.dunia : zoom < 0.6 ? dataBumi.nusa : dataBumi.jawa)
+				garis(ring);
 			c.fill();
 			c.globalAlpha = 1;
 

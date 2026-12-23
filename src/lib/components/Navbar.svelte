@@ -6,6 +6,7 @@
 	import IconGroups from '~icons/material-symbols/groups-rounded';
 	import IconTrend from '~icons/material-symbols/trending-up-rounded';
 	import { tahunList } from '#lib/data/kecamatan';
+	import { topikList } from '#lib/data/indikator';
 	import IconMap from '~icons/material-symbols/map-rounded';
 	import IconBank from '~icons/material-symbols/account-balance-rounded';
 	import IconSchool from '~icons/material-symbols/school-rounded';
@@ -31,7 +32,7 @@
 			id: 'pendidikan',
 			label: 'Pendidikan',
 			ikon: IconSchool,
-			siap: false,
+			siap: topikList.includes('pendidikan'),
 			topik: 'pendidikan'
 		}
 	];
