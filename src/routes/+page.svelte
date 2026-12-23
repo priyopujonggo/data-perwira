@@ -434,9 +434,11 @@
 				{@const Ikon = t.ikon}
 				<li class="relative aspect-square p-5 {t.kelas}">
 					<span class="num text-sm opacity-80">{t.n}</span>
-					<Ikon class="absolute bottom-12 left-4 size-8 opacity-90 sm:bottom-16 sm:left-5 sm:size-14" />
+					<Ikon
+						class="absolute bottom-12 left-4 size-8 opacity-90 sm:bottom-16 sm:left-5 sm:size-14"
+					/>
 					<span
-						class="absolute bottom-4 left-4 text-[clamp(0.9rem,4.6vw,1.5rem)] sm:bottom-5 sm:left-5 font-extrabold tracking-[-0.03em] sm:text-3xl"
+						class="absolute bottom-4 left-4 text-[clamp(0.9rem,4.6vw,1.5rem)] font-extrabold tracking-[-0.03em] sm:bottom-5 sm:left-5 sm:text-3xl"
 					>
 						{t.nama}
 					</span>
