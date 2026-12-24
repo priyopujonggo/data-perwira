@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ThemePicker from './ThemePicker.svelte';
+	import Logo from './Logo.svelte';
 	import IconGroups from '~icons/material-symbols/groups-rounded';
 	import IconTrend from '~icons/material-symbols/trending-up-rounded';
 	import { tahunList } from '#lib/data/kecamatan';
@@ -12,6 +13,7 @@
 	import IconSchool from '~icons/material-symbols/school-rounded';
 	import IconMenu from '~icons/material-symbols/menu-rounded';
 	import IconClose from '~icons/material-symbols/close-rounded';
+	import IconPerson from '~icons/material-symbols/person-rounded';
 
 	// siap = bagiannya sudah ada di halaman; yang belum ditampilkan nonaktif, bukan tautan mati
 	const nav: {
@@ -44,8 +46,23 @@
 	let bergulir = $state(false);
 	let progres = $state(0);
 	let menu = $state(false);
+	// null = belum tahu / tamu. Situs ini prerender, jadi status login diambil di klien.
+	let saya = $state<{ nama: string; avatar: string | null } | null>(null);
+	const inisial = $derived(saya?.nama.trim().charAt(0).toUpperCase() ?? '');
+
+	async function muatSaya() {
+		try {
+			const r = await fetch(resolve('/api/saya'));
+			if (!r.ok) return;
+			const d = (await r.json()) as { pengguna: { nama: string; avatar: string | null } | null };
+			saya = d.pengguna;
+		} catch {
+			// hosting statis tanpa server: tombol tetap "Masuk"
+		}
+	}
 
 	onMount(() => {
+		void muatSaya();
 		let menunggu = false;
 		const hitung = () => {
 			menunggu = false;
@@ -97,9 +114,7 @@
 				href="{resolve('/')}#beranda"
 				class="flex items-center gap-2 text-lg font-extrabold tracking-tight"
 			>
-				<span class="grid size-11 place-items-center rounded-full bg-signal text-on-signal">
-					<IconMap class="size-6" />
-				</span>
+				<Logo />
 				<span class="md:hidden lg:inline">Data Perwira</span>
 			</a>
 
@@ -145,6 +160,32 @@
 
 			<div class="flex items-center gap-2">
 				<ThemePicker />
+				{#if saya}
+					<a
+						href={resolve('/akun')}
+						class="grid size-11 place-items-center overflow-hidden rounded-full border border-line bg-signal/15 text-sm font-extrabold hover:border-ink"
+						aria-label="Akun {saya.nama}"
+						title={saya.nama}
+					>
+						{#if saya.avatar}
+							<img
+								src={saya.avatar}
+								alt=""
+								class="size-full object-cover"
+								referrerpolicy="no-referrer"
+							/>
+						{:else}
+							{inisial}
+						{/if}
+					</a>
+				{:else}
+					<a
+						href={resolve('/masuk')}
+						class="flex h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-bold hover:border-ink"
+					>
+						<IconPerson class="size-5" /><span class="hidden sm:inline">Masuk</span>
+					</a>
+				{/if}
 				<button
 					type="button"
 					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink md:hidden"

@@ -5,6 +5,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { SUMBER } from '#lib/data/kecamatan';
 	import Navbar from '#lib/components/Navbar.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import Latar from '#lib/components/Latar.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -13,7 +14,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<title>Data Purbalingga · Kepadatan penduduk per kecamatan</title>
 	<meta
 		name="description"
@@ -30,26 +32,36 @@
 
 {#if !polos}
 	<footer class="border-t border-line">
-		<div
-			class="kicker mx-auto flex max-w-[1200px] flex-col gap-4 px-6 py-8 text-muted lg:flex-row lg:items-center lg:justify-between"
-		>
-			<p>
-				{#each `Data: ${SUMBER}`.split(' · ') as bagian (bagian)}
-					<span class="block leading-relaxed sm:inline sm:not-first:before:content-['_·_']">
-						{bagian}
-					</span>
-				{/each}
-			</p>
-			<div
-				class="flex flex-col items-start gap-4 border-t border-line pt-4 sm:flex-row sm:items-center lg:border-0 lg:pt-0"
-			>
+		<div class="mx-auto max-w-[1200px] px-6 py-8 text-muted">
+			<div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 				<a
-					href={resolve('/kartu')}
-					class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+					href="{resolve('/')}#beranda"
+					class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink"
 				>
-					Kartu bagikan
+					<Logo />
+					Data Perwira
 				</a>
-				<p class="leading-relaxed">Data terbuka untuk warga Purbalingga</p>
+				<div class="kicker flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+					<a
+						href={resolve('/kartu')}
+						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+					>
+						Kartu bagikan
+					</a>
+					<p class="leading-relaxed">Data terbuka untuk warga Purbalingga</p>
+				</div>
+			</div>
+			<div
+				class="mt-6 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between"
+			>
+				<p class="kicker">
+					{#each `Data: ${SUMBER}`.split(' · ') as bagian (bagian)}
+						<span class="block leading-relaxed sm:inline sm:not-first:before:content-['_·_']">
+							{bagian}
+						</span>
+					{/each}
+				</p>
+				<p class="text-sm">© 2026 Priyo Pujonggo · All rights reserved.</p>
 			</div>
 		</div>
 	</footer>

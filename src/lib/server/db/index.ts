@@ -1,5 +1,19 @@
-import { buatKlien, urlDariEnv } from './klien';
+import { ambilEnv } from '../env';
+import { buatKlien, type Db } from './klien';
 
-// Dipakai kode server SvelteKit (load/actions). Memakai process.env agar tidak bergantung pada
-// modul env bawaan SvelteKit yang berbeda antar versi. Skrip CLI memakai buatKlien() langsung.
-export const { db } = buatKlien(urlDariEnv());
+let klien: ReturnType<typeof buatKlien> | undefined;
+
+/**
+ * Koneksi database untuk kode server SvelteKit. Dibuat saat pertama dipakai, bukan saat modul dimuat,
+ * jadi `vite build` (prerender) tidak butuh DATABASE_URL. Skrip CLI memakai buatKlien() langsung.
+ */
+export function ambilDb(): Db {
+	klien ??= buatKlien(
+		(() => {
+			const url = ambilEnv('DATABASE_URL');
+			if (!url) throw new Error('DATABASE_URL belum di-set di .env');
+			return url;
+		})()
+	);
+	return klien.db;
+}

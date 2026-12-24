@@ -107,9 +107,9 @@
 	<div class="mx-auto max-w-[1200px] px-6 pt-28 pb-14 lg:pt-32">
 		<div class="grid gap-8 lg:min-h-[62svh] lg:content-center">
 			<div>
-				<!-- <p class="kicker inline-block border-2 border-ink px-3 py-1">
-					Data {TAHUN_DATA} · 18 kecamatan
-				</p> -->
+				<p class="kicker inline-block border-2 border-ink px-3 py-1">
+					Data {TAHUN_DATA} - Open Data Kabupaten Purbalingga
+				</p>
 				<h1
 					class="mt-5 text-[clamp(56px,9.5vw,128px)] leading-[0.88] font-extrabold tracking-[-0.045em]"
 				>

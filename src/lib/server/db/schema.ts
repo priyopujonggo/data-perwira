@@ -1,8 +1,10 @@
 import {
 	type AnyPgColumn,
+	boolean,
 	doublePrecision,
 	index,
 	integer,
+	pgEnum,
 	pgTable,
 	primaryKey,
 	serial,
@@ -79,3 +81,59 @@ export const imporLog = pgTable('impor_log', {
 	tetap: integer('tetap').notNull(),
 	catatan: text('catatan')
 });
+
+/**
+ * Akun pengguna. Satu orang = satu baris, apa pun cara masuknya (sandi, Google, GitHub).
+ * `peran` admin hanya diberikan lewat login OAuth dengan email terverifikasi yang tercantum di ADMIN_EMAIL.
+ */
+export const peranEnum = pgEnum('peran', ['admin', 'pengguna']);
+
+export const pengguna = pgTable(
+	'pengguna',
+	{
+		id: text('id').primaryKey(),
+		/** Selalu huruf kecil dan sudah di-trim. */
+		email: text('email').notNull(),
+		nama: text('nama').notNull(),
+		avatar: text('avatar'),
+		peran: peranEnum('peran').notNull().default('pengguna'),
+		/** Format scrypt$N$r$p$garam$hash. Null bila akun hanya memakai OAuth. */
+		sandiHash: text('sandi_hash'),
+		/** True hanya bila penyedia OAuth menyatakan email ini terverifikasi. Daftar manual belum diverifikasi. */
+		emailTerverifikasi: boolean('email_terverifikasi').notNull().default(false),
+		dibuat: timestamp('dibuat', { withTimezone: true }).notNull().defaultNow(),
+		terakhirMasuk: timestamp('terakhir_masuk', { withTimezone: true })
+	},
+	(t) => [uniqueIndex('pengguna_email_uq').on(t.email)]
+);
+
+/** Tautan akun OAuth (provider + id di sisi provider) ke pengguna. */
+export const akunOauth = pgTable(
+	'akun_oauth',
+	{
+		provider: text('provider').notNull(),
+		idProvider: text('id_provider').notNull(),
+		penggunaId: text('pengguna_id')
+			.notNull()
+			.references(() => pengguna.id, { onDelete: 'cascade' }),
+		dibuat: timestamp('dibuat', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.provider, t.idProvider] }),
+		index('akun_oauth_pengguna_idx').on(t.penggunaId)
+	]
+);
+
+/** Sesi login. `id` adalah SHA-256 dari token di cookie, jadi bocornya tabel ini tidak membocorkan sesi aktif. */
+export const sesi = pgTable(
+	'sesi',
+	{
+		id: text('id').primaryKey(),
+		penggunaId: text('pengguna_id')
+			.notNull()
+			.references(() => pengguna.id, { onDelete: 'cascade' }),
+		kedaluwarsa: timestamp('kedaluwarsa', { withTimezone: true }).notNull(),
+		dibuat: timestamp('dibuat', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('sesi_pengguna_idx').on(t.penggunaId)]
+);
