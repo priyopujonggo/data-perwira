@@ -3,15 +3,21 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ThemePicker from './ThemePicker.svelte';
+	import Logo from './Logo.svelte';
 	import IconGroups from '~icons/material-symbols/groups-rounded';
 	import IconTrend from '~icons/material-symbols/trending-up-rounded';
 	import { tahunList } from '#lib/data/kecamatan';
 	import { topikList } from '#lib/data/indikator';
 	import IconMap from '~icons/material-symbols/map-rounded';
 	import IconBank from '~icons/material-symbols/account-balance-rounded';
+	import IconLand from '~icons/material-symbols/landscape-rounded';
 	import IconSchool from '~icons/material-symbols/school-rounded';
 	import IconMenu from '~icons/material-symbols/menu-rounded';
 	import IconClose from '~icons/material-symbols/close-rounded';
+	import IconSearch from '~icons/material-symbols/search-rounded';
+	import IconPerson from '~icons/material-symbols/person-rounded';
+
+	let { bukaCari }: { bukaCari: () => void } = $props();
 
 	// siap = bagiannya sudah ada di halaman; yang belum ditampilkan nonaktif, bukan tautan mati
 	const nav: {
@@ -34,18 +40,43 @@
 			ikon: IconSchool,
 			siap: topikList.includes('pendidikan'),
 			topik: 'pendidikan'
+		},
+		{
+			id: 'lahan',
+			label: 'Lahan',
+			ikon: IconLand,
+			siap: topikList.includes('lahan'),
+			topik: 'lahan'
 		}
 	];
 
+	// Hanya satu menu yang boleh aktif: di halaman topik menu topiknya, di beranda menu bagian
+	// yang sedang dibaca, di halaman lain tidak ada.
+	const diBeranda = $derived(page.route.id === '/');
 	const aktif = (n: (typeof nav)[number]) =>
-		n.topik ? page.params.topik === n.topik : aktifId === n.id;
+		n.topik ? page.params.topik === n.topik : diBeranda && aktifId === n.id;
 
-	let aktifId = $state('beranda');
+	let aktifId = $state('');
 	let bergulir = $state(false);
 	let progres = $state(0);
 	let menu = $state(false);
+	// null = belum tahu / tamu. Situs ini prerender, jadi status login diambil di klien.
+	let saya = $state<{ nama: string; avatar: string | null } | null>(null);
+	const inisial = $derived(saya?.nama.trim().charAt(0).toUpperCase() ?? '');
+
+	async function muatSaya() {
+		try {
+			const r = await fetch(resolve('/api/saya'));
+			if (!r.ok) return;
+			const d = (await r.json()) as { pengguna: { nama: string; avatar: string | null } | null };
+			saya = d.pengguna;
+		} catch {
+			// hosting statis tanpa server: tombol tetap "Masuk"
+		}
+	}
 
 	onMount(() => {
+		void muatSaya();
 		let menunggu = false;
 		const hitung = () => {
 			menunggu = false;
@@ -63,21 +94,35 @@
 		window.addEventListener('scroll', saatScroll, { passive: true });
 		window.addEventListener('resize', saatScroll, { passive: true });
 
-		// Scrollspy: bagian yang melintasi garis ~40% dari atas layar dianggap aktif
-		const io = new IntersectionObserver(
-			(entri) => {
-				for (const e of entri) if (e.isIntersecting) aktifId = e.target.id;
-			},
-			{ rootMargin: '-40% 0px -55% 0px' }
-		);
-		for (const id of ['beranda', ...nav.filter((n) => n.siap).map((n) => n.id)]) {
-			const el = document.getElementById(id);
-			if (el) io.observe(el);
-		}
 		return () => {
 			window.removeEventListener('scroll', saatScroll);
 			window.removeEventListener('resize', saatScroll);
-			io.disconnect();
+		};
+	});
+
+	// Scrollspy dibangun ulang tiap pindah rute: elemen bagian beranda baru ada setelah halamannya
+	// dirender, dan harus dilepas saat meninggalkan beranda (kalau tidak, menu terakhir tetap menempel).
+	$effect(() => {
+		if (!diBeranda) {
+			aktifId = '';
+			return;
+		}
+		let io: IntersectionObserver | undefined;
+		const raf = requestAnimationFrame(() => {
+			io = new IntersectionObserver(
+				(entri) => {
+					for (const e of entri) if (e.isIntersecting) aktifId = e.target.id;
+				},
+				{ rootMargin: '-40% 0px -55% 0px' }
+			);
+			for (const id of ['beranda', ...nav.filter((n) => n.siap && !n.topik).map((n) => n.id)]) {
+				const el = document.getElementById(id);
+				if (el) io.observe(el);
+			}
+		});
+		return () => {
+			cancelAnimationFrame(raf);
+			io?.disconnect();
 		};
 	});
 </script>
@@ -97,14 +142,12 @@
 				href="{resolve('/')}#beranda"
 				class="flex items-center gap-2 text-lg font-extrabold tracking-tight"
 			>
-				<span class="grid size-11 place-items-center rounded-full bg-signal text-on-signal">
-					<IconMap class="size-6" />
-				</span>
-				<span class="md:hidden lg:inline">Data Perwira</span>
+				<Logo />
+				<span class="lg:hidden xl:inline">Data Perwira</span>
 			</a>
 
 			<nav
-				class="hidden items-center gap-1 text-xs font-medium md:flex"
+				class="hidden items-center gap-1 text-xs font-medium lg:flex"
 				aria-label="Bagian halaman"
 			>
 				{#each nav as n (n.id)}
@@ -144,10 +187,45 @@
 			</nav>
 
 			<div class="flex items-center gap-2">
-				<ThemePicker />
 				<button
 					type="button"
-					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink md:hidden"
+					onclick={bukaCari}
+					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink"
+					aria-label="Cari (Ctrl+K)"
+					title="Cari (Ctrl+K)"
+				>
+					<IconSearch class="size-5" />
+				</button>
+				<ThemePicker />
+				{#if saya}
+					<a
+						href={resolve('/akun')}
+						class="grid size-11 place-items-center overflow-hidden rounded-full border border-line bg-signal/15 text-sm font-extrabold hover:border-ink"
+						aria-label="Akun {saya.nama}"
+						title={saya.nama}
+					>
+						{#if saya.avatar}
+							<img
+								src={saya.avatar}
+								alt=""
+								class="size-full object-cover"
+								referrerpolicy="no-referrer"
+							/>
+						{:else}
+							{inisial}
+						{/if}
+					</a>
+				{:else}
+					<a
+						href={resolve('/masuk')}
+						class="flex h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-bold hover:border-ink"
+					>
+						<IconPerson class="size-5" /><span class="hidden sm:inline">Masuk</span>
+					</a>
+				{/if}
+				<button
+					type="button"
+					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink lg:hidden"
 					aria-label={menu ? 'Tutup menu' : 'Buka menu'}
 					aria-expanded={menu}
 					aria-controls="menu-mobil"
@@ -161,7 +239,7 @@
 		{#if menu}
 			<nav
 				id="menu-mobil"
-				class="border-t border-line px-6 py-3 md:hidden"
+				class="border-t border-line px-6 py-3 lg:hidden"
 				aria-label="Bagian halaman"
 			>
 				<ul>

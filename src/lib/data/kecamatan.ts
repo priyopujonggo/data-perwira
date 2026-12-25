@@ -24,7 +24,7 @@ export interface Kec {
 	cx: number;
 	cy: number;
 	penduduk: number;
-	luas: number; // km2, dari geometri batas (cocok dengan BPS dalam ±0,1%)
+	luas: number; // km2, dari geometri batas BIG. Total kabupaten dekat angka BPS (±0,1%); per kecamatan belum diverifikasi
 	kepadatan: number; // jiwa/km2
 	rank: number; // 1 = terpadat
 }

@@ -8,8 +8,9 @@
 	import Select from '#lib/components/Select.svelte';
 	import ChangeBars from '#lib/components/ChangeBars.svelte';
 	import { parallax } from '#lib/actions/parallax';
+	import { muncul } from '#lib/actions/muncul';
+	import { terlihat } from '#lib/actions/terlihat';
 	import IconArrow from '~icons/material-symbols/arrow-forward-rounded';
-	import IconReplay from '~icons/material-symbols/replay-rounded';
 	import IconTable from '~icons/material-symbols/table-rows-rounded';
 	import IconChart from '~icons/material-symbols/bar-chart-rounded';
 	import IconGroups from '~icons/material-symbols/groups-rounded';
@@ -34,7 +35,8 @@
 
 	let selected = $state(terpadat.nama);
 	let hovered = $state<string | null>(null);
-	let replay = $state(0);
+	// Peta dirakit dan angka dihitung naik hanya setelah bagian ini discroll ke layar
+	let mulaiPuzzle = $state(false);
 	let tabel = $state(false);
 
 	const aktifNama = $derived(hovered ?? selected);
@@ -45,12 +47,12 @@
 
 	// Angka besar menghitung naik saat peta menyatu; hover/pilih = transisi singkat
 	let tampil = $state(0);
-	let lastReplay = -1;
+	let sudahMulai = false;
 	$effect(() => {
+		if (!mulaiPuzzle) return;
 		const target = aktif.kepadatan;
-		const r = replay;
-		const awal = r !== lastReplay;
-		lastReplay = r;
+		const awal = !sudahMulai;
+		sudahMulai = true;
 		const mulai = awal ? 0 : untrack(() => tampil);
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			tampil = target;
@@ -133,7 +135,10 @@
 			{/each}
 		</dl>
 
-		<div class="mt-12 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+		<div
+			class="mt-12 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]"
+			{@attach terlihat(() => (mulaiPuzzle = true))}
+		>
 			<div>
 				<p class="kicker text-muted">
 					<span
@@ -151,20 +156,13 @@
 				<p class="num mt-3 text-sm text-muted">
 					jiwa per km² · {kali}× rata-rata kabupaten ({fmt(kepadatanKabupaten)})
 				</p>
-				<button
-					type="button"
-					class="kicker mt-8 inline-flex items-center gap-2 border border-line bg-paper/70 px-4 py-2.5 hover:border-ink"
-					onclick={() => replay++}
-				>
-					<IconReplay class="size-4" /> Susun ulang peta
-				</button>
 			</div>
 
 			<div use:parallax={{ kecepatan: -0.05 }}>
 				<PuzzleMap
 					{selected}
 					{hovered}
-					{replay}
+					mulai={mulaiPuzzle}
 					onselect={(n: string) => (selected = n)}
 					onhover={(n: string | null) => (hovered = n)}
 				/>
@@ -178,9 +176,14 @@
 <section id="kependudukan" class="border-b border-line">
 	<div class="mx-auto max-w-[1200px] px-6 py-16">
 		<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
-			<span class="inline-block bg-signal px-4 py-1 text-on-signal">Kependudukan</span>
+			<span
+				{@attach muncul({ jenis: 'sapu' })}
+				class="inline-block bg-signal px-4 py-1 text-on-signal"
+			>
+				Kependudukan
+			</span>
 		</h2>
-		<p class="mt-5 max-w-xl text-lg leading-snug text-muted">
+		<p {@attach muncul({ delay: 150 })} class="mt-5 max-w-xl text-lg leading-snug text-muted">
 			Kepadatan berarti penduduk dibagi luas wilayah. Wilayah yang luas belum tentu padat, dan
 			sebaliknya.
 		</p>
@@ -195,7 +198,10 @@
 			/>
 
 			<aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Catatan grafik">
-				<div class="border-2 border-ink bg-surface p-6">
+				<div
+					{@attach muncul({ jenis: 'zoom', delay: 200 })}
+					class="border-2 border-ink bg-surface p-6"
+				>
 					<p class="kicker inline-block bg-cobalt px-2 py-0.5 text-on-cobalt">Kepadatan</p>
 					<p class="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">
 						Kec. {kecamatan[0].nama}
@@ -242,14 +248,19 @@
 	<section id="perubahan" class="border-b border-line">
 		<div class="mx-auto max-w-[1200px] px-6 py-16">
 			<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
-				<span class="inline-block bg-iris px-4 py-1 text-on-iris">Perubahan</span>
+				<span
+					{@attach muncul({ jenis: 'sapu' })}
+					class="inline-block bg-iris px-4 py-1 text-on-iris"
+				>
+					Perubahan
+				</span>
 			</h2>
-			<p class="mt-5 max-w-xl text-lg leading-snug text-muted">
+			<p {@attach muncul({ delay: 150 })} class="mt-5 max-w-xl text-lg leading-snug text-muted">
 				Penduduk tiap kecamatan tidak bergerak sama cepat. Pilih rentang tahun untuk melihat siapa
 				yang bertambah, siapa yang berkurang.
 			</p>
 
-			<div class="mt-10 flex flex-wrap items-end gap-6">
+			<div {@attach muncul()} class="mt-10 flex flex-wrap items-end gap-6">
 				<div>
 					<span class="kicker block text-muted">Rentang tahun</span>
 					<div class="mt-2">
@@ -289,7 +300,10 @@
 				/>
 
 				<aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Catatan grafik perubahan">
-					<div class="border-2 border-ink bg-surface p-6">
+					<div
+						{@attach muncul({ jenis: 'zoom', delay: 200 })}
+						class="border-2 border-ink bg-surface p-6"
+					>
 						<p class="kicker inline-block bg-iris px-2 py-0.5 text-on-iris">
 							{periode.dari} → {periode.ke}
 						</p>
@@ -353,7 +367,7 @@
 
 <!-- 3 · Kutipan besar, dihitung dari data -->
 <section class="border-b border-line">
-	<div class="mx-auto max-w-[1000px] px-6 py-20 text-center">
+	<div {@attach muncul({ jenis: 'zoom' })} class="mx-auto max-w-[1000px] px-6 py-20 text-center">
 		<p class="text-[clamp(26px,4.2vw,52px)] leading-[1.12] font-extrabold tracking-[-0.03em]">
 			“{fmt(tigaTerpadat.pendudukPersen, 0)}% penduduk tinggal di tiga kecamatan terpadat, yang
 			hanya mencakup
@@ -368,7 +382,7 @@
 <!-- 4 · Wilayah: pita kuning, profil + treemap -->
 <section id="wilayah" class="bg-sun text-on-sun">
 	<div class="mx-auto max-w-[1200px] px-6 py-16">
-		<div class="flex flex-wrap items-end justify-between gap-6">
+		<div {@attach muncul()} class="flex flex-wrap items-end justify-between gap-6">
 			<h2 class="text-[clamp(44px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
 				Wilayah
 			</h2>
@@ -386,7 +400,7 @@
 		</div>
 
 		<div class="mt-10 grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:items-start">
-			<div>
+			<div {@attach muncul()}>
 				<h3 class="text-3xl font-extrabold tracking-[-0.03em]">Kec. {terpilih.nama}</h3>
 				<a
 					href={resolve('/kecamatan/[slug]', { slug: terpilih.slug })}
@@ -409,7 +423,7 @@
 				</dl>
 			</div>
 
-			<div>
+			<div {@attach muncul({ delay: 150 })}>
 				<p class="kicker mb-3 opacity-70">Sebaran penduduk · luas ubin sebanding jumlah penduduk</p>
 				<Treemap
 					{selected}
@@ -425,11 +439,17 @@
 <!-- 5 · Jelajahi topik lain -->
 <section class="border-b border-line">
 	<div class="mx-auto max-w-[1200px] px-6 py-16">
-		<h2 class="text-[clamp(32px,5vw,64px)] leading-none font-extrabold tracking-[-0.04em]">
+		<h2
+			{@attach muncul()}
+			class="text-[clamp(32px,5vw,64px)] leading-none font-extrabold tracking-[-0.04em]"
+		>
 			Jelajahi topik lain
 		</h2>
 		<p class="mt-3 text-muted">Topik berikut sedang disiapkan.</p>
-		<ul class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+		<ul
+			{@attach muncul({ urut: true, jenis: 'zoom', jeda: 90 })}
+			class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
+		>
 			{#each topik as t (t.n)}
 				{@const Ikon = t.ikon}
 				<li class="relative aspect-square p-5 {t.kelas}">

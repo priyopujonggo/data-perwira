@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
+	import { terlihat } from '#lib/actions/terlihat';
 	import PuzzleMap from '#lib/components/PuzzleMap.svelte';
 	import RankBars from '#lib/components/RankBars.svelte';
 	import Treemap from '#lib/components/Treemap.svelte';
@@ -30,6 +31,7 @@
 	let { data }: PageProps = $props();
 	const k = $derived(kecamatanBySlug(data.slug)!);
 	let hovered = $state<string | null>(null);
+	let mulaiPuzzle = $state(false);
 
 	const buka = (nama: string) => {
 		const t = kecamatan.find((x) => x.nama === nama);
@@ -129,11 +131,11 @@
 					<IconShare class="size-4" /> Buka kartu untuk dibagikan
 				</a>
 			</div>
-			<div>
+			<div {@attach terlihat(() => (mulaiPuzzle = true))}>
 				<PuzzleMap
 					selected={k.nama}
 					{hovered}
-					replay={0}
+					mulai={mulaiPuzzle}
 					onselect={buka}
 					onhover={(n: string | null) => (hovered = n)}
 				/>
