@@ -1,6 +1,6 @@
 import { count, desc, eq, gt, max, min, sql } from 'drizzle-orm';
 import { ambilDb } from '#lib/server/db';
-import { imporLog, indikator, nilai, pengguna, sesi } from '#lib/server/db/schema';
+import { imporLog, indikator, nilai, laporan, pengguna, sesi } from '#lib/server/db/schema';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -10,6 +10,10 @@ export const load: PageServerLoad = async () => {
 		db.select({ n: count() }).from(pengguna).where(eq(pengguna.peran, 'admin')),
 		db.select({ n: count() }).from(sesi).where(gt(sesi.kedaluwarsa, new Date()))
 	]);
+	const [{ n: laporanBaru }] = await db
+		.select({ n: count() })
+		.from(laporan)
+		.where(eq(laporan.status, 'baru'));
 	const [daftarIndikator, log, orang] = await Promise.all([
 		db
 			.select({
@@ -43,6 +47,7 @@ export const load: PageServerLoad = async () => {
 	]);
 	return {
 		ringkas: { pengguna: total.n, admin: adminCount.n, sesiAktif: aktif.n },
+		laporanBaru,
 		indikator: daftarIndikator,
 		log: log.map((l) => ({ ...l, waktu: l.waktu.toISOString() })),
 		orang: orang.map((o) => ({

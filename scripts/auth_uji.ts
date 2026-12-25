@@ -18,6 +18,7 @@ import {
 	urlMasuk
 } from '../src/lib/server/auth/oauth';
 import { cekSandi, hashSandi, validasiSandi } from '../src/lib/server/auth/sandi';
+import { adalahStatus, validasiLaporan } from '../src/lib/laporan';
 import { buatSesi, cariSesi, hapusSemuaSesi, hapusSesi } from '../src/lib/server/auth/sesi';
 import type { Db } from '../src/lib/server/db/klien';
 import * as schema from '../src/lib/server/db/schema';
@@ -352,5 +353,42 @@ try {
 cek('token error dari penyedia melempar galat', ditolak);
 
 await klien.close();
+
+// --- laporan data keliru
+{
+	const ok = validasiLaporan({
+		indikator: ' penduduk ',
+		wilayah: '',
+		tahun: '2022',
+		pesan: '  Angka terlalu kecil dibanding BPS '
+	});
+	cek(
+		'laporan valid dirapikan',
+		ok.ok &&
+			ok.data.indikator === 'penduduk' &&
+			ok.data.wilayah === null &&
+			ok.data.tahun === 2022 &&
+			ok.data.pesan.startsWith('Angka')
+	);
+	cek(
+		'laporan pesan pendek ditolak',
+		!validasiLaporan({ indikator: '', wilayah: '', tahun: '', pesan: 'kurang' }).ok
+	);
+	cek(
+		'laporan pesan >1000 ditolak',
+		!validasiLaporan({ indikator: '', wilayah: '', tahun: '', pesan: 'x'.repeat(1001) }).ok
+	);
+	cek(
+		'laporan tahun ngawur ditolak',
+		!validasiLaporan({
+			indikator: '',
+			wilayah: '',
+			tahun: '20x2',
+			pesan: 'pesan yang cukup panjang'
+		}).ok
+	);
+	cek('adalahStatus', adalahStatus('selesai') && !adalahStatus('hapus'));
+}
+
 console.log(gagal ? `\n${gagal} uji GAGAL` : '\nSemua uji auth lolos');
 process.exit(gagal ? 1 : 0);

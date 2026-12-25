@@ -6,9 +6,10 @@
 		hovered?: string | null;
 		onselect: (nama: string) => void;
 		onhover?: (nama: string | null) => void;
-		replay: number;
+		/** Peta baru dirakit setelah true (saat bagian ini masuk layar). */
+		mulai: boolean;
 	}
-	let { selected, hovered = null, onselect, onhover, replay }: Props = $props();
+	let { selected, hovered = null, onselect, onhover, mulai }: Props = $props();
 
 	const [, , W, H] = viewBox;
 	const mx = W / 2;
@@ -38,8 +39,8 @@
 
 	let terisi = $state(false);
 	$effect(() => {
-		void replay; // re-run saat tombol ulangi ditekan
 		terisi = false;
+		if (!mulai) return;
 		const t = setTimeout(() => (terisi = true), AKHIR);
 		return () => clearTimeout(t);
 	});
@@ -55,7 +56,7 @@
 	role="group"
 	aria-label="Peta 18 kecamatan Kabupaten Purbalingga. Pilih kecamatan untuk melihat kepadatannya."
 >
-	{#key replay}
+	{#if mulai}
 		<!-- Sisi samping (balok), digambar lebih dulu supaya semua permukaan atas menutupinya -->
 		<g>
 			{#each kecamatan as k, i (k.kode)}
@@ -79,7 +80,7 @@
 				/>
 			{/each}
 		</g>
-	{/key}
+	{/if}
 
 	<!-- Kecamatan aktif: balok terangkat, digambar di atas semua keping -->
 	{#if kAktif && terisi}

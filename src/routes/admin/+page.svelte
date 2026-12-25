@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { fmt } from '#lib/data/kecamatan';
 	import type { PageProps } from './$types';
 
@@ -16,6 +17,13 @@
 <main class="mx-auto max-w-[1200px] px-6 pt-28 pb-20">
 	<p class="kicker text-muted">Panel admin</p>
 	<h1 class="mt-2 text-4xl font-bold tracking-tight">Halo, {data.admin.nama}</h1>
+
+	<a
+		href={resolve('/admin/laporan')}
+		class="mt-6 inline-flex items-center gap-2 border border-line px-4 py-2 text-sm font-bold hover:border-ink"
+	>
+		Laporan data keliru{data.laporanBaru ? ` (${data.laporanBaru} baru)` : ''}
+	</a>
 
 	<dl class="mt-8 grid grid-cols-3 border-y border-line">
 		{#each [{ v: data.ringkas.pengguna, l: 'Pengguna' }, { v: data.ringkas.admin, l: 'Admin' }, { v: data.ringkas.sesiAktif, l: 'Sesi aktif' }] as s, i (s.l)}

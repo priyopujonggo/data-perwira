@@ -137,3 +137,28 @@ export const sesi = pgTable(
 	},
 	(t) => [index('sesi_pengguna_idx').on(t.penggunaId)]
 );
+
+/** Laporan warga tentang data yang tampak keliru. Tetap tersimpan walau akun pelapor dihapus. */
+export const statusLaporanEnum = pgEnum('status_laporan', [
+	'baru',
+	'diproses',
+	'selesai',
+	'ditolak'
+]);
+
+export const laporan = pgTable(
+	'laporan',
+	{
+		id: text('id').primaryKey(),
+		penggunaId: text('pengguna_id').references(() => pengguna.id, { onDelete: 'set null' }),
+		/** Opsional: data mana yang dimaksud. Teks bebas dari form, bukan kunci asing. */
+		indikator: text('indikator'),
+		wilayah: text('wilayah'),
+		tahun: integer('tahun'),
+		pesan: text('pesan').notNull(),
+		status: statusLaporanEnum('status').notNull().default('baru'),
+		dibuat: timestamp('dibuat', { withTimezone: true }).notNull().defaultNow(),
+		ditangani: timestamp('ditangani', { withTimezone: true })
+	},
+	(t) => [index('laporan_status_idx').on(t.status, t.dibuat)]
+);

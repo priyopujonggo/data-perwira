@@ -10,10 +10,14 @@
 	import { topikList } from '#lib/data/indikator';
 	import IconMap from '~icons/material-symbols/map-rounded';
 	import IconBank from '~icons/material-symbols/account-balance-rounded';
+	import IconLand from '~icons/material-symbols/landscape-rounded';
 	import IconSchool from '~icons/material-symbols/school-rounded';
 	import IconMenu from '~icons/material-symbols/menu-rounded';
 	import IconClose from '~icons/material-symbols/close-rounded';
+	import IconSearch from '~icons/material-symbols/search-rounded';
 	import IconPerson from '~icons/material-symbols/person-rounded';
+
+	let { bukaCari }: { bukaCari: () => void } = $props();
 
 	// siap = bagiannya sudah ada di halaman; yang belum ditampilkan nonaktif, bukan tautan mati
 	const nav: {
@@ -36,13 +40,23 @@
 			ikon: IconSchool,
 			siap: topikList.includes('pendidikan'),
 			topik: 'pendidikan'
+		},
+		{
+			id: 'lahan',
+			label: 'Lahan',
+			ikon: IconLand,
+			siap: topikList.includes('lahan'),
+			topik: 'lahan'
 		}
 	];
 
+	// Hanya satu menu yang boleh aktif: di halaman topik menu topiknya, di beranda menu bagian
+	// yang sedang dibaca, di halaman lain tidak ada.
+	const diBeranda = $derived(page.route.id === '/');
 	const aktif = (n: (typeof nav)[number]) =>
-		n.topik ? page.params.topik === n.topik : aktifId === n.id;
+		n.topik ? page.params.topik === n.topik : diBeranda && aktifId === n.id;
 
-	let aktifId = $state('beranda');
+	let aktifId = $state('');
 	let bergulir = $state(false);
 	let progres = $state(0);
 	let menu = $state(false);
@@ -80,21 +94,35 @@
 		window.addEventListener('scroll', saatScroll, { passive: true });
 		window.addEventListener('resize', saatScroll, { passive: true });
 
-		// Scrollspy: bagian yang melintasi garis ~40% dari atas layar dianggap aktif
-		const io = new IntersectionObserver(
-			(entri) => {
-				for (const e of entri) if (e.isIntersecting) aktifId = e.target.id;
-			},
-			{ rootMargin: '-40% 0px -55% 0px' }
-		);
-		for (const id of ['beranda', ...nav.filter((n) => n.siap).map((n) => n.id)]) {
-			const el = document.getElementById(id);
-			if (el) io.observe(el);
-		}
 		return () => {
 			window.removeEventListener('scroll', saatScroll);
 			window.removeEventListener('resize', saatScroll);
-			io.disconnect();
+		};
+	});
+
+	// Scrollspy dibangun ulang tiap pindah rute: elemen bagian beranda baru ada setelah halamannya
+	// dirender, dan harus dilepas saat meninggalkan beranda (kalau tidak, menu terakhir tetap menempel).
+	$effect(() => {
+		if (!diBeranda) {
+			aktifId = '';
+			return;
+		}
+		let io: IntersectionObserver | undefined;
+		const raf = requestAnimationFrame(() => {
+			io = new IntersectionObserver(
+				(entri) => {
+					for (const e of entri) if (e.isIntersecting) aktifId = e.target.id;
+				},
+				{ rootMargin: '-40% 0px -55% 0px' }
+			);
+			for (const id of ['beranda', ...nav.filter((n) => n.siap && !n.topik).map((n) => n.id)]) {
+				const el = document.getElementById(id);
+				if (el) io.observe(el);
+			}
+		});
+		return () => {
+			cancelAnimationFrame(raf);
+			io?.disconnect();
 		};
 	});
 </script>
@@ -115,11 +143,11 @@
 				class="flex items-center gap-2 text-lg font-extrabold tracking-tight"
 			>
 				<Logo />
-				<span class="md:hidden lg:inline">Data Perwira</span>
+				<span class="lg:hidden xl:inline">Data Perwira</span>
 			</a>
 
 			<nav
-				class="hidden items-center gap-1 text-xs font-medium md:flex"
+				class="hidden items-center gap-1 text-xs font-medium lg:flex"
 				aria-label="Bagian halaman"
 			>
 				{#each nav as n (n.id)}
@@ -159,6 +187,15 @@
 			</nav>
 
 			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					onclick={bukaCari}
+					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink"
+					aria-label="Cari (Ctrl+K)"
+					title="Cari (Ctrl+K)"
+				>
+					<IconSearch class="size-5" />
+				</button>
 				<ThemePicker />
 				{#if saya}
 					<a
@@ -188,7 +225,7 @@
 				{/if}
 				<button
 					type="button"
-					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink md:hidden"
+					class="grid size-11 place-items-center rounded-full border border-line hover:border-ink lg:hidden"
 					aria-label={menu ? 'Tutup menu' : 'Buka menu'}
 					aria-expanded={menu}
 					aria-controls="menu-mobil"
@@ -202,7 +239,7 @@
 		{#if menu}
 			<nav
 				id="menu-mobil"
-				class="border-t border-line px-6 py-3 md:hidden"
+				class="border-t border-line px-6 py-3 lg:hidden"
 				aria-label="Bagian halaman"
 			>
 				<ul>

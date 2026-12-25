@@ -6,10 +6,12 @@
 	import { SUMBER } from '#lib/data/kecamatan';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import CariCepat from '#lib/components/CariCepat.svelte';
 	import Latar from '#lib/components/Latar.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+	let cari = $state(false);
 	const polos = $derived(page.route.id?.startsWith('/kartu/') ?? false);
 </script>
 
@@ -25,7 +27,8 @@
 
 {#if !polos}
 	<Latar />
-	<Navbar />
+	<Navbar bukaCari={() => (cari = true)} />
+	<CariCepat bind:buka={cari} />
 {/if}
 
 {@render children()}
@@ -47,6 +50,18 @@
 						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
 					>
 						Kartu bagikan
+					</a>
+					<a
+						href={resolve('/tentang')}
+						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+					>
+						Tentang data
+					</a>
+					<a
+						href={resolve('/lapor')}
+						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+					>
+						Lapor data keliru
 					</a>
 					<p class="leading-relaxed">Data terbuka untuk warga Purbalingga</p>
 				</div>
