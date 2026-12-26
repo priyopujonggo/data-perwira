@@ -67,7 +67,7 @@
 			<h2 id="h-indikator" class={h2}>Indikator lain</h2>
 			<ul class="mt-4 grid gap-3" {@attach muncul({ urut: true })}>
 				{#each semuaIndikator as i (i.meta.kode)}
-					{@const tahun = tahunIndikator(i)}
+					{const tahun = $derived(tahunIndikator(i))}
 					<li class="border border-line p-4">
 						<p class="font-semibold">{i.meta.nama}</p>
 						<p class="kicker mt-1 text-muted">

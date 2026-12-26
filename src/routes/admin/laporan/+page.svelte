@@ -8,6 +8,12 @@
 	const tgl = (iso: string) =>
 		new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 	const saringan = ['aktif', ...STATUS_LAPORAN, 'semua'];
+
+	// enhance masih berbentuk action ({ destroy }); dibungkus jadi attachment (fungsi pembersih)
+	const pasangForm = (node: HTMLFormElement) => {
+		const a = enhance(node);
+		return () => a.destroy();
+	};
 </script>
 
 <svelte:head>
@@ -43,7 +49,12 @@
 					{[b.indikator, b.wilayah, b.tahun].filter(Boolean).join(' · ') || 'Tanpa rujukan data'}
 				</p>
 				<p class="mt-2 whitespace-pre-wrap">{b.pesan}</p>
-				<form method="POST" action="?/status" use:enhance class="mt-4 flex flex-wrap gap-2 text-sm">
+				<form
+					method="POST"
+					action="?/status"
+					{@attach pasangForm}
+					class="mt-4 flex flex-wrap gap-2 text-sm"
+				>
 					<input type="hidden" name="id" value={b.id} />
 					{#each STATUS_LAPORAN as s (s)}
 						<button

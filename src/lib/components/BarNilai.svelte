@@ -30,20 +30,22 @@
 			{ threshold: 0.2 }
 		);
 		io.observe(node);
-		return { destroy: () => io.disconnect() };
+		return () => io.disconnect();
 	}
 </script>
 
-<figure use:saatTerlihat class="w-full">
+<figure {@attach saatTerlihat} class="w-full">
 	{#if !tabel}
 		<ol class="space-y-0.5" aria-label="{nama} per kecamatan, {satuan}">
 			{#each baris as b, i (b.kode)}
-				{@const aktif = terpilih === b.kode}
+				{const aktif = $derived(terpilih === b.kode)}
 				<li>
 					<button
 						type="button"
-						class="row grid w-full grid-cols-[6.5rem_1fr_4rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_5rem]"
-						class:aktif
+						class={[
+							'row grid w-full grid-cols-[6.5rem_1fr_4rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_5rem]',
+							aktif && 'aktif'
+						]}
 						onpointerenter={() => (terpilih = b.kode)}
 						onpointerleave={() => (terpilih = null)}
 						onfocus={() => (terpilih = b.kode)}
@@ -54,8 +56,7 @@
 						</span>
 						<span class="track">
 							<span
-								class="bar"
-								class:on={terlihat}
+								class={['bar', terlihat && 'on']}
 								style="width:{terlihat ? (b.nilai / max) * 100 : 0}%; --d:{i * 45}ms"
 							></span>
 						</span>

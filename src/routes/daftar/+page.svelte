@@ -31,7 +31,7 @@
 		</p>
 	{/if}
 
-	<form method="POST" class="grid gap-4" class:mt-8={!data.penyedia.length}>
+	<form method="POST" class={['grid gap-4', !data.penyedia.length && 'mt-8']}>
 		<label class="grid gap-1.5 text-sm font-semibold">
 			Nama
 			<input

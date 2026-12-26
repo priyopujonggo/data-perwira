@@ -37,11 +37,11 @@
 	<h1 class="mt-2 text-4xl font-bold tracking-tight md:text-5xl">{judul}</h1>
 
 	{#each daftar as i (i.meta.kode)}
-		{@const th = tahunAktif(i)}
-		{@const baris = barisTahun(i, th)}
-		{@const tahun = tahunIndikator(i)}
-		{@const tinggi = baris[0]}
-		{@const rendah = baris[baris.length - 1]}
+		{const th = $derived(tahunAktif(i))}
+		{const baris = $derived(barisTahun(i, th))}
+		{const tahun = $derived(tahunIndikator(i))}
+		{const tinggi = $derived(baris[0])}
+		{const rendah = $derived(baris[baris.length - 1])}
 		<section class="mt-14 grid gap-10 lg:grid-cols-[1fr_20rem]" aria-labelledby="h-{i.meta.kode}">
 			<div>
 				<h2 id="h-{i.meta.kode}" class="text-2xl font-bold tracking-tight">{i.meta.nama}</h2>

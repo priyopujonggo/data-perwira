@@ -29,7 +29,7 @@
 	bertahan sebentar, memudar, lalu mengulang dari awal (satu siklus 13 dtk, berulang terus).
 -->
 <div class="backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-	<div class="lapis" use:parallax={{ kecepatan: 0.28, skala: 0.06 }}>
+	<div class="lapis" {@attach parallax({ kecepatan: 0.28, skala: 0.06 })}>
 		<svg viewBox="0 0 {W} {H}" class="peta">
 			{#each kecamatan as k, i (k.kode)}
 				<path
