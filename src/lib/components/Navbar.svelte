@@ -12,6 +12,8 @@
 	import IconBank from '~icons/material-symbols/account-balance-rounded';
 	import IconLand from '~icons/material-symbols/landscape-rounded';
 	import IconSchool from '~icons/material-symbols/school-rounded';
+	import IconHealth from '~icons/material-symbols/health-and-safety-rounded';
+	import IconGrass from '~icons/material-symbols/grass-rounded';
 	import IconPeople from '~icons/material-symbols/diversity-3-rounded';
 	import IconTopic from '~icons/material-symbols/category-rounded';
 	import IconDown from '~icons/material-symbols/keyboard-arrow-down-rounded';
@@ -42,6 +44,8 @@
 	// tiap ada topik baru. Hanya topik yang datanya sudah ada yang ditampilkan.
 	const topikMenu = [
 		{ id: 'pendidikan', label: 'Pendidikan', ikon: IconSchool },
+		{ id: 'kesehatan', label: 'Kesehatan', ikon: IconHealth },
+		{ id: 'pertanian', label: 'Pertanian', ikon: IconGrass },
 		{ id: 'lahan', label: 'Lahan', ikon: IconLand },
 		{ id: 'demografi', label: 'Demografi', ikon: IconPeople }
 	].filter((t) => topikList.includes(t.id));

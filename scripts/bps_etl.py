@@ -280,11 +280,35 @@ def cmd_ambil(a) -> None:
         total = [v for k, v in per_label.items() if k in tak_dikenal]
         if total:
             print("  nilai pada label tsb:", total, "(bandingkan dengan jumlah di atas)")
-    if hilang:
-        sys.exit(f"Kecamatan belum terisi: {hilang}. Tidak digabung. Periksa --var / --turvar.")
+    if hilang and a.kosong_nol:
+        total_kab = [v for k, v in per_label.items() if k in tak_dikenal]
+        if len(total_kab) != 1:
+            sys.exit("--kosong-nol butuh tepat satu baris total kabupaten sebagai pembanding; tidak ditemukan. Tidak digabung.")
+        terisi = [v for k, v in per_label.items() if k not in tak_dikenal]
+        ada = sum(terisi)
+        selisih = total_kab[0] - ada
+        toleransi = 0.5
+        if all(float(v).is_integer() for v in terisi):
+            # Sel sudah dibulatkan BPS ke bilangan bulat, total kabupaten dihitung dari nilai sebelum dibulatkan:
+            # galat pembulatan n sel kira-kira 0,87*sqrt(n) (3 simpangan baku), dibatasi 1% dari total.
+            toleransi = min(max(0.5, 0.87 * len(terisi) ** 0.5), max(0.5, 0.01 * abs(total_kab[0])))
+        if abs(selisih) > toleransi:
+            sys.exit(
+                f"--kosong-nol ditolak: total kabupaten {total_kab[0]:g} berbeda {selisih:+g} dari jumlah kecamatan yang terisi {ada:g} "
+                f"(toleransi {toleransi:.1f}). Kecamatan kosong {hilang} mungkin bukan nol. Tidak digabung."
+            )
+        for kode in hilang:
+            nilai[kode] = 0.0 if a.desimal else 0
+        print(f"  --kosong-nol: {len(hilang)} kecamatan tanpa sel diisi 0 (total kabupaten cocok, selisih {selisih:+.2f}, toleransi {toleransi:.1f}): {', '.join(hilang)}")
+        hilang = []
 
     for kode, n in sorted(nilai.items()):
         print(f"  {kode}  {n:>9,}".replace(",", "."))
+    if hilang:
+        sys.exit(
+            f"Kecamatan belum terisi: {hilang}. Tidak digabung. Periksa --var / --turvar, "
+            "atau pakai --kosong-nol bila kosong memang berarti nol (diperiksa terhadap total kabupaten)."
+        )
 
     if not a.gabung:
         print("Dry run. Tambah --gabung untuk menulis ke berkas data.")
@@ -307,7 +331,11 @@ def cmd_ambil(a) -> None:
             if not (a.nama and a.satuan and a.topik):
                 sys.exit("Indikator baru: isi --nama, --satuan, dan --topik.")
             FOLDER_INDIKATOR.mkdir(parents=True, exist_ok=True)
-            d = {"meta": {"kode": a.indikator, "nama": a.nama, "satuan": a.satuan, "topik": a.topik, "bpsVar": a.var}, "sumber": {}, "data": {}}
+            meta = {"kode": a.indikator, "nama": a.nama, "satuan": a.satuan, "topik": a.topik}
+            if a.deskripsi:
+                meta["deskripsi"] = a.deskripsi
+            meta["bpsVar"] = a.var
+            d = {"meta": meta, "sumber": {}, "data": {}}
     else:
         tujuan = PENDUDUK
         d = json.loads(PENDUDUK.read_text())
@@ -340,6 +368,8 @@ def main() -> None:
     g.add_argument("--nama", help="nama indikator (hanya untuk indikator baru)")
     g.add_argument("--satuan", help="satuan, mis. siswa (hanya untuk indikator baru)")
     g.add_argument("--topik", help="topik, mis. pendidikan (hanya untuk indikator baru)")
+    g.add_argument("--deskripsi", help="keterangan singkat/catatan data, tampil di halaman topik (hanya untuk indikator baru)")
+    g.add_argument("--kosong-nol", action="store_true", help="isi 0 untuk kecamatan tanpa sel, hanya bila total kabupaten sama dengan jumlah kecamatan yang terisi (dalam toleransi pembulatan)")
     g.add_argument("--desimal", action="store_true", help="simpan nilai berkoma (default dibulatkan ke bilangan bulat)")
     g.set_defaults(fn=cmd_ambil)
     a = p.parse_args()

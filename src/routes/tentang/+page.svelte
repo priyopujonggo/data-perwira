@@ -128,6 +128,22 @@
 				dari Kantor Pertanahan, bukan pengukuran luas administratif BPS.
 			</li>
 			<li>
+				Data demografi hanya memuat tahun yang lengkap untuk 18 kecamatan: kematian 2020 dan
+				2022–2024, kelahiran 2023–2024. Tahun lain dilewati karena ada kecamatan yang selnya kosong
+				di sumber. Jumlah kelahiran 2021–2022 di BPS dihitung dari akta kelahiran yang diterbitkan
+				Dinas Dukcapil, sehingga tidak sebanding dengan tahun lain. Karena itu situs ini tidak
+				menghitung pertumbuhan alami (kelahiran dikurangi kematian).
+			</li>
+			<li>
+				Data tenaga kesehatan (dokter, perawat, bidan, ahli gizi) memuat tahun 2018, 2021, dan 2023.
+				Angkanya mengikuti tempat tugas, bukan tempat tinggal penduduk atau pasien yang dilayani,
+				dan sangat terkonsentrasi: pada 2023, tiga kecamatan (Purbalingga, Kalimanah, Padamara)
+				memuat 67% dokter se-kabupaten. Karena itu angka tidak dibagi jumlah penduduk per kecamatan.
+				Tenaga kefarmasian tidak ditampilkan: totalnya melonjak dari 173 (2021) ke 390 (2023) di
+				banyak kecamatan sekaligus, dan dari sumbernya tidak bisa dipastikan apakah itu perubahan
+				nyata atau perubahan cara pencatatan.
+			</li>
+			<li>
 				Peta adalah penyederhanaan batas wilayah untuk tampilan, bukan untuk penentuan batas resmi.
 			</li>
 			<li>
