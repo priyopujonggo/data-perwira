@@ -29,23 +29,25 @@
 			{ threshold: 0.2 }
 		);
 		io.observe(node);
-		return { destroy: () => io.disconnect() };
+		return () => io.disconnect();
 	}
 </script>
 
-<figure use:saatTerlihat class="w-full">
+<figure {@attach saatTerlihat} class="w-full">
 	{#if !tabel}
 		<ol
 			class="space-y-0.5"
 			aria-label="Kepadatan penduduk per kecamatan, jiwa per kilometer persegi"
 		>
 			{#each kecamatan as k, i (k.kode)}
-				{@const aktif = k.nama === (hovered ?? selected)}
+				{const aktif = $derived(k.nama === (hovered ?? selected))}
 				<li>
 					<button
 						type="button"
-						class="row grid w-full grid-cols-[6.5rem_1fr_3.5rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_4.5rem]"
-						class:aktif
+						class={[
+							'row grid w-full grid-cols-[6.5rem_1fr_3.5rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_4.5rem]',
+							aktif && 'aktif'
+						]}
 						onclick={() => onselect(k.nama)}
 						onpointerenter={() => onhover?.(k.nama)}
 						onpointerleave={() => onhover?.(null)}
@@ -57,8 +59,7 @@
 						</span>
 						<span class="track">
 							<span
-								class="bar"
-								class:on={terlihat}
+								class={['bar', terlihat && 'on']}
 								style="width:{terlihat ? (k.kepadatan / max) * 100 : 0}%; --d:{i * 45}ms"
 							></span>
 						</span>

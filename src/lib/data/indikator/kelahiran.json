@@ -1,0 +1,55 @@
+{
+	"meta": {
+		"kode": "kelahiran",
+		"nama": "Kelahiran",
+		"satuan": "jiwa",
+		"topik": "demografi",
+		"bpsVar": 648
+	},
+	"sumber": {
+		"2023": "BPS Kab. Purbalingga, Jumlah Kelahiran dan Kematian Penduduk menurut Kecamatan (catatan BPS: kelahiran 2021-2022 berbasis akta kelahiran Dindukcapil dan tidak sebanding; tahun 2019-2022 tidak dimuat)",
+		"2024": "BPS Kab. Purbalingga, Jumlah Kelahiran dan Kematian Penduduk menurut Kecamatan (catatan BPS: kelahiran 2021-2022 berbasis akta kelahiran Dindukcapil dan tidak sebanding; tahun 2019-2022 tidak dimuat)"
+	},
+	"data": {
+		"2023": {
+			"33.03.01": 552,
+			"33.03.02": 1101,
+			"33.03.03": 603,
+			"33.03.04": 712,
+			"33.03.05": 556,
+			"33.03.06": 403,
+			"33.03.07": 636,
+			"33.03.08": 713,
+			"33.03.09": 489,
+			"33.03.10": 470,
+			"33.03.11": 329,
+			"33.03.12": 457,
+			"33.03.13": 635,
+			"33.03.14": 654,
+			"33.03.15": 379,
+			"33.03.16": 324,
+			"33.03.17": 328,
+			"33.03.18": 406
+		},
+		"2024": {
+			"33.03.01": 516,
+			"33.03.02": 829,
+			"33.03.03": 465,
+			"33.03.04": 550,
+			"33.03.05": 413,
+			"33.03.06": 406,
+			"33.03.07": 547,
+			"33.03.08": 911,
+			"33.03.09": 496,
+			"33.03.10": 413,
+			"33.03.11": 310,
+			"33.03.12": 605,
+			"33.03.13": 446,
+			"33.03.14": 503,
+			"33.03.15": 317,
+			"33.03.16": 307,
+			"33.03.17": 225,
+			"33.03.18": 361
+		}
+	}
+}

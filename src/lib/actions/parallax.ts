@@ -30,7 +30,7 @@ function saatScroll() {
 	}
 }
 
-export function parallax(node: HTMLElement, opsi: Opsi) {
+export const parallax = (opsi: Opsi) => (node: HTMLElement) => {
 	if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
 		return;
 	terpasang.set(node, opsi);
@@ -40,20 +40,14 @@ export function parallax(node: HTMLElement, opsi: Opsi) {
 		mendengar = true;
 	}
 	gambar();
-	return {
-		update(o: Opsi) {
-			terpasang.set(node, o);
-			gambar();
-		},
-		destroy() {
-			terpasang.delete(node);
-			node.style.translate = '';
-			node.style.scale = '';
-			if (terpasang.size === 0 && mendengar) {
-				window.removeEventListener('scroll', saatScroll);
-				window.removeEventListener('resize', saatScroll);
-				mendengar = false;
-			}
+	return () => {
+		terpasang.delete(node);
+		node.style.translate = '';
+		node.style.scale = '';
+		if (terpasang.size === 0 && mendengar) {
+			window.removeEventListener('scroll', saatScroll);
+			window.removeEventListener('resize', saatScroll);
+			mendengar = false;
 		}
 	};
-}
+};

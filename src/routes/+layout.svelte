@@ -34,49 +34,43 @@
 {@render children()}
 
 {#if !polos}
-	<footer class="border-t border-line">
-		<div class="mx-auto max-w-[1200px] px-6 py-8 text-muted">
-			<div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-				<a
-					href="{resolve('/')}#beranda"
-					class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink"
-				>
-					<Logo />
-					Data Perwira
-				</a>
-				<div class="kicker flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+	<footer class="mt-8 bg-surface/80">
+		<div class="mx-auto max-w-[1200px] px-6 py-10">
+			<div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+				<div>
+					<a
+						href="{resolve('/')}#beranda"
+						class="flex items-center gap-2 text-lg font-extrabold tracking-tight"
+					>
+						<Logo />
+						Data Perwira
+					</a>
+					<p class="mt-2 text-sm text-muted">Data terbuka untuk warga Purbalingga</p>
+				</div>
+				<nav class="flex flex-wrap gap-3 text-sm font-bold" aria-label="Tautan situs">
 					<a
 						href={resolve('/kartu')}
-						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+						class="rounded-full border-2 border-ink px-5 py-2.5 whitespace-nowrap hover:bg-ink hover:text-paper"
 					>
 						Kartu bagikan
 					</a>
 					<a
 						href={resolve('/tentang')}
-						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+						class="rounded-full border-2 border-ink px-5 py-2.5 whitespace-nowrap hover:bg-ink hover:text-paper"
 					>
 						Tentang data
 					</a>
 					<a
 						href={resolve('/lapor')}
-						class="border border-line px-3 py-2 whitespace-nowrap hover:text-ink"
+						class="rounded-full bg-signal px-5 py-2.5 whitespace-nowrap text-on-signal hover:brightness-110"
 					>
 						Lapor data keliru
 					</a>
-					<p class="leading-relaxed">Data terbuka untuk warga Purbalingga</p>
-				</div>
+				</nav>
 			</div>
-			<div
-				class="mt-6 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between"
-			>
-				<p class="kicker">
-					{#each `Data: ${SUMBER}`.split(' · ') as bagian (bagian)}
-						<span class="block leading-relaxed sm:inline sm:not-first:before:content-['_·_']">
-							{bagian}
-						</span>
-					{/each}
-				</p>
-				<p class="text-sm">© 2026 Priyo Pujonggo · All rights reserved.</p>
+			<div class="mt-8 flex flex-col gap-3 text-sm text-muted lg:flex-row lg:justify-between">
+				<p class="max-w-3xl leading-relaxed">Data: {SUMBER}</p>
+				<p>© 2026 Priyo Pujonggo · All rights reserved.</p>
 			</div>
 		</div>
 	</footer>

@@ -1,8 +1,10 @@
 <script lang="ts">
+	/* eslint-disable svelte/prefer-svelte-reactivity -- struktur lokal sekali pakai, bukan state reaktif */
 	import { onMount } from 'svelte';
 	import bumi from '#lib/data/bumi.json';
 	import { kecamatan, viewBox } from '#lib/data/kecamatan';
 
+	let { onselesai }: { onselesai?: () => void } = $props();
 	const dataBumi = bumi;
 	const [, , W, H] = viewBox;
 	// pusat & lebar Purbalingga (derajat, perkiraan) untuk menempelkan peta ke bola dunia
@@ -96,8 +98,9 @@
 			const lon0 = 20 + (LON - 20) * arah;
 			const lat0 = 12 + (LAT - 12) * arah;
 			// di layar lebar bumi digeser ke kanan supaya judul tetap terbaca
+			// di layar sempit judul di atas dan kartu angka di bawah, bumi di tengah
 			const ox = w * (w < 768 ? 0.5 : 0.68);
-			const oy = h * 0.5;
+			const oy = h * (w < 768 ? 0.6 : 0.5);
 			const s0 = Math.sin(lat0 * RAD),
 				c0 = Math.cos(lat0 * RAD);
 
@@ -223,14 +226,22 @@
 		}
 
 		const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (diam) queueMicrotask(() => onselesai?.());
 		let raf = 0;
 		let waktu = diam ? SELESAI : 0;
 		let lalu = 0;
+		let kabar = false;
+		const selesai = () => {
+			if (kabar) return;
+			kabar = true;
+			onselesai?.();
+		};
 		const putar = (kini: number) => {
 			waktu = Math.min(SELESAI, waktu + Math.min(0.05, (kini - (lalu || kini)) / 1000));
 			lalu = kini;
 			gambar(waktu);
 			if (waktu < SELESAI) raf = requestAnimationFrame(putar);
+			else selesai();
 		};
 		const ukur = new ResizeObserver(() => {
 			w = kanvas.clientWidth;
@@ -242,11 +253,20 @@
 			gambar(waktu);
 		});
 		// berhenti saat tidak terlihat supaya hemat baterai
-		const lihat = new IntersectionObserver(([e]) => {
-			cancelAnimationFrame(raf);
-			lalu = 0;
-			if (e.isIntersecting && waktu < SELESAI) raf = requestAnimationFrame(putar);
-		});
+		// Bila pembaca sudah menggulir meninggalkan pembuka, animasi dianggap selesai (langsung ke
+		// keadaan akhir) supaya bagian berikutnya tidak menunggu animasi yang tak terlihat.
+		const lihat = new IntersectionObserver(
+			([e]) => {
+				cancelAnimationFrame(raf);
+				lalu = 0;
+				if (e.intersectionRatio < 0.15) {
+					waktu = SELESAI;
+					gambar(waktu);
+					selesai();
+				} else if (waktu < SELESAI) raf = requestAnimationFrame(putar);
+			},
+			{ threshold: [0, 0.15] }
+		);
 		const tema = new MutationObserver(() => {
 			bacaTema();
 			gambar(waktu);
@@ -280,7 +300,8 @@
 	}
 	@media (max-width: 767px) {
 		.latar-bumi {
-			opacity: 0.45;
+			opacity: 0.9;
+			mask-image: linear-gradient(to bottom, #000 82%, transparent);
 		}
 	}
 </style>

@@ -145,20 +145,30 @@ export interface Periode {
 	dari: number;
 	ke: number;
 }
-/** Pasangan tahun berurutan, plus rentang penuh bila ada lebih dari dua tahun. */
+/**
+ * Tonggak perbandingan: tahun sensus + tahun terbaru. Tahun-tahun proyeksi di antaranya tetap
+ * tampil di grafik dan tabel, tetapi tidak dijadikan pasangan perbandingan sendiri-sendiri
+ * (selisih setahun hanya mengikuti asumsi proyeksi, bukan pengamatan). Bila tak ada yang
+ * berlabel sensus, semua tahun dipakai.
+ */
+const tonggak: number[] = (() => {
+	const t = tahunList.filter((x, i) => i === tahunList.length - 1 || jenisData(x) === 'sensus');
+	return t.length >= 2 ? t : tahunList;
+})();
+/** Pasangan tonggak berurutan. */
+export const periodeRuas: Periode[] = tonggak.slice(1).map((ke, i) => {
+	const dari = tonggak[i];
+	return { value: `${dari}-${ke}`, label: `${dari} → ${ke}`, dari, ke };
+});
+/** Pilihan rentang: tiap ruas, ditambah rentang penuh bila ada lebih dari satu ruas. */
 export const periodeOpsi: Periode[] = (() => {
-	const p: Periode[] = [];
-	for (let i = 1; i < tahunList.length; i++) {
-		const dari = tahunList[i - 1];
-		const ke = tahunList[i];
-		p.push({ value: `${dari}-${ke}`, label: `${dari} → ${ke}`, dari, ke });
-	}
-	if (tahunList.length > 2) {
-		const dari = tahunList[0];
-		const ke = tahunList[tahunList.length - 1];
-		p.push({ value: `${dari}-${ke}`, label: `${dari} → ${ke} (seluruhnya)`, dari, ke });
-	}
-	return p;
+	if (periodeRuas.length < 2) return periodeRuas;
+	const dari = tonggak[0];
+	const ke = tonggak[tonggak.length - 1];
+	return [
+		...periodeRuas,
+		{ value: `${dari}-${ke}`, label: `${dari} → ${ke} (seluruhnya)`, dari, ke }
+	];
 })();
 
 export interface TitikTahun {

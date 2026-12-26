@@ -53,11 +53,11 @@
 			{ threshold: 0.2 }
 		);
 		io.observe(node);
-		return { destroy: () => io.disconnect() };
+		return () => io.disconnect();
 	}
 </script>
 
-<figure use:saatTerlihat class="w-full">
+<figure {@attach saatTerlihat} class="w-full">
 	{#if !tabel}
 		<ol
 			class="space-y-0.5"
@@ -66,15 +66,16 @@
 				: `Perubahan penduduk ${dari} ke ${ke} per kecamatan, dalam jiwa`}
 		>
 			{#each urut as r, i (r.kode)}
-				{@const aktif = r.nama === (hovered ?? selected)}
-				{@const g = geom(nilai(r))}
+				{const aktif = $derived(r.nama === (hovered ?? selected))}
+				{const g = $derived(geom(nilai(r)))}
 				<li>
 					<button
 						type="button"
-						class="row {nilai(r) < 0
-							? 'turun'
-							: ''} grid w-full grid-cols-[6.5rem_1fr_4.5rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_5.5rem]"
-						class:aktif
+						class={[
+							'row grid w-full grid-cols-[6.5rem_1fr_4.5rem] items-end gap-3 px-2 text-left sm:grid-cols-[8.5rem_1fr_5.5rem]',
+							nilai(r) < 0 && 'turun',
+							aktif && 'aktif'
+						]}
 						onclick={() => onselect(r.nama)}
 						onpointerenter={() => onhover?.(r.nama)}
 						onpointerleave={() => onhover?.(null)}

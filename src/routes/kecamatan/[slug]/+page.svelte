@@ -23,7 +23,7 @@
 		deret,
 		perubahan,
 		perubahanKabupaten,
-		periodeOpsi,
+		periodeRuas,
 		jenisData,
 		TAHUN_DATA
 	} from '#lib/data/kecamatan';
@@ -47,7 +47,7 @@
 	// Tren penduduk antar tahun
 	const titik = $derived(deret(k.kode));
 	const langkah = $derived(
-		periodeOpsi.slice(0, titik.length - 1).map((p) => {
+		periodeRuas.map((p) => {
 			const r = perubahan(p.dari, p.ke).find((x) => x.kode === k.kode)!;
 			const kab = perubahanKabupaten(p.dari, p.ke);
 			const selisihLaju = r.pertahun - kab.pertahun;

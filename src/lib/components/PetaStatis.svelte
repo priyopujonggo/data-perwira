@@ -6,8 +6,15 @@
 		selected,
 		tebal = 16,
 		angkat = 20,
-		label = true
-	}: { selected: string; tebal?: number; angkat?: number; label?: boolean } = $props();
+		label = true,
+		isi = false
+	}: {
+		selected: string;
+		tebal?: number;
+		angkat?: number;
+		label?: boolean;
+		isi?: boolean;
+	} = $props();
 	const [, , W, H] = viewBox;
 	const aktif = $derived(kecamatan.find((k) => k.nama === selected));
 	const langkah = $derived([0, 0.25, 0.5, 0.75, 1].map((f) => -angkat * f));
@@ -15,7 +22,7 @@
 
 <svg
 	viewBox="0 {-angkat - 8} {W} {H + angkat + tebal + 16}"
-	class="block h-auto w-full overflow-visible"
+	class={isi ? 'block size-full overflow-visible' : 'block h-auto w-full overflow-visible'}
 	role="img"
 	aria-label="Peta Kabupaten Purbalingga dengan Kecamatan {selected} disorot"
 >

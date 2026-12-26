@@ -27,13 +27,12 @@
 	aria-label="Treemap penduduk per kecamatan, luas ubin sebanding dengan jumlah penduduk"
 >
 	{#each ubin as u (u.kode)}
-		{@const aktif = u.nama === (hovered ?? selected)}
-		{@const besar = u.w * u.h > 420}
-		{@const sedang = u.w * u.h > 120}
+		{const aktif = $derived(u.nama === (hovered ?? selected))}
+		{const besar = $derived(u.w * u.h > 420)}
+		{const sedang = $derived(u.w * u.h > 120)}
 		<button
 			type="button"
-			class="ubin"
-			class:aktif
+			class={['ubin', aktif && 'aktif']}
 			style="left:{(u.x / W) * 100}%;top:{(u.y / H) * 100}%;width:{(u.w / W) * 100}%;height:{(u.h /
 				H) *
 				100}%"

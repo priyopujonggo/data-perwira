@@ -8,8 +8,10 @@
 		onhover?: (nama: string | null) => void;
 		/** Peta baru dirakit setelah true (saat bagian ini masuk layar). */
 		mulai: boolean;
+		/** Tampilkan keterangan melayang di dekat kecamatan aktif (menggantikan label di dalam peta). */
+		tooltip?: boolean;
 	}
-	let { selected, hovered = null, onselect, onhover, mulai }: Props = $props();
+	let { selected, hovered = null, onselect, onhover, mulai, tooltip = false }: Props = $props();
 
 	const [, , W, H] = viewBox;
 	const mx = W / 2;
@@ -47,83 +49,109 @@
 
 	const aktif = $derived(hovered ?? selected);
 	const kAktif = $derived(kecamatan.find((k) => k.nama === aktif));
+	const TINGGI = H + ANGKAT + TEBAL + 16;
+	// posisi keterangan dalam persen kotak peta; di sisi kanan peta keterangan dibuka ke kiri
+	const tip = $derived(
+		kAktif
+			? {
+					x: (kAktif.cx / W) * 100,
+					y: ((kAktif.cy + 8) / TINGGI) * 100,
+					kiri: kAktif.cx / W > 0.55
+				}
+			: null
+	);
 	const langkah = [0, 0.25, 0.5, 0.75, 1].map((f) => -ANGKAT * f);
 </script>
 
-<svg
-	viewBox="0 {-ANGKAT - 8} {W} {H + ANGKAT + TEBAL + 16}"
-	class="block h-auto w-full overflow-visible"
-	role="group"
-	aria-label="Peta 18 kecamatan Kabupaten Purbalingga. Pilih kecamatan untuk melihat kepadatannya."
->
-	{#if mulai}
-		<!-- Sisi samping (balok), digambar lebih dulu supaya semua permukaan atas menutupinya -->
-		<g>
-			{#each kecamatan as k, i (k.kode)}
-				<g transform="translate(0 {TEBAL})">
+<div class="relative">
+	<svg
+		viewBox="0 {-ANGKAT - 8} {W} {TINGGI}"
+		class="block h-auto w-full overflow-visible"
+		role="group"
+		aria-label="Peta 18 kecamatan Kabupaten Purbalingga. Pilih kecamatan untuk melihat kepadatannya."
+	>
+		{#if mulai}
+			<!-- Sisi samping (balok), digambar lebih dulu supaya semua permukaan atas menutupinya -->
+			<g>
+				{#each kecamatan as k, i (k.kode)}
+					<g transform="translate(0 {TEBAL})">
+						<path
+							d={k.d}
+							class="piece sisi"
+							style="--dx:{pieces[i].dx}px;--dy:{pieces[i].dy}px;--rot:{pieces[i]
+								.rot}deg;--delay:{pieces[i].delay}ms;--fill:{warna(k.rank)}"
+						/>
+					</g>
+				{/each}
+			</g>
+			<g>
+				{#each kecamatan as k, i (k.kode)}
 					<path
 						d={k.d}
-						class="piece sisi"
+						class="piece atas {terisi ? 'terisi' : ''}"
 						style="--dx:{pieces[i].dx}px;--dy:{pieces[i].dy}px;--rot:{pieces[i]
 							.rot}deg;--delay:{pieces[i].delay}ms;--fill:{warna(k.rank)}"
 					/>
-				</g>
-			{/each}
-		</g>
-		<g>
-			{#each kecamatan as k, i (k.kode)}
-				<path
-					d={k.d}
-					class="piece atas {terisi ? 'terisi' : ''}"
-					style="--dx:{pieces[i].dx}px;--dy:{pieces[i].dy}px;--rot:{pieces[i]
-						.rot}deg;--delay:{pieces[i].delay}ms;--fill:{warna(k.rank)}"
-				/>
-			{/each}
-		</g>
-	{/if}
-
-	<!-- Kecamatan aktif: balok terangkat, digambar di atas semua keping -->
-	{#if kAktif && terisi}
-		{#key kAktif.nama}
-			<g pointer-events="none">
-				<g transform="translate(0 {TEBAL})">
-					<path d={kAktif.d} class="sorot-sisi" />
-				</g>
-				{#each langkah as dy (dy)}
-					<path d={kAktif.d} class="sorot-sisi" transform="translate(0 {dy})" />
 				{/each}
-				<g transform="translate(0 {-ANGKAT})">
-					<path d={kAktif.d} class="sorot-atas" />
-					<text x={kAktif.cx} y={kAktif.cy} text-anchor="middle" class="label">
-						{kAktif.nama}
-					</text>
-				</g>
 			</g>
-		{/key}
-	{/if}
+		{/if}
 
-	<!-- Lapisan sentuh: tidak ikut bergeser sehingga hover tidak berkedip saat keping terangkat -->
-	{#each kecamatan as k (k.kode)}
-		<path
-			d={k.d}
-			class="hit"
-			class:siap={terisi}
-			role="button"
-			tabindex="0"
-			aria-label="{k.nama}: {fmt(
-				k.kepadatan
-			)} jiwa per kilometer persegi, peringkat {k.rank} dari 18"
-			aria-pressed={k.nama === selected}
-			onclick={() => onselect(k.nama)}
-			onkeydown={(e) =>
-				(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onselect(k.nama))}
-			onpointerenter={() => onhover?.(k.nama)}
-			onpointerleave={() => onhover?.(null)}
-			onfocus={() => onhover?.(k.nama)}
-			onblur={() => onhover?.(null)}
-		/>
-	{/each}
-</svg>
+		<!-- Kecamatan aktif: balok terangkat, digambar di atas semua keping -->
+		{#if kAktif && terisi}
+			{#key kAktif.nama}
+				<g pointer-events="none">
+					<g transform="translate(0 {TEBAL})">
+						<path d={kAktif.d} class="sorot-sisi" />
+					</g>
+					{#each langkah as dy (dy)}
+						<path d={kAktif.d} class="sorot-sisi" transform="translate(0 {dy})" />
+					{/each}
+					<g transform="translate(0 {-ANGKAT})">
+						<path d={kAktif.d} class="sorot-atas" />
+						{#if !tooltip}
+							<text x={kAktif.cx} y={kAktif.cy} text-anchor="middle" class="label">
+								{kAktif.nama}
+							</text>
+						{/if}
+					</g>
+				</g>
+			{/key}
+		{/if}
+
+		<!-- Lapisan sentuh: tidak ikut bergeser sehingga hover tidak berkedip saat keping terangkat -->
+		{#each kecamatan as k (k.kode)}
+			<path
+				d={k.d}
+				class={['hit', terisi && 'siap']}
+				role="button"
+				tabindex="0"
+				aria-label="{k.nama}: {fmt(
+					k.kepadatan
+				)} jiwa per kilometer persegi, peringkat {k.rank} dari 18"
+				aria-pressed={k.nama === selected}
+				onclick={() => onselect(k.nama)}
+				onkeydown={(e) =>
+					(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onselect(k.nama))}
+				onpointerenter={() => onhover?.(k.nama)}
+				onpointerleave={() => onhover?.(null)}
+				onfocus={() => onhover?.(k.nama)}
+				onblur={() => onhover?.(null)}
+			/>
+		{/each}
+	</svg>
+	{#if tooltip && kAktif && tip && terisi}
+		<div
+			class="pointer-events-none absolute z-10 w-max rounded-xl border border-line bg-paper px-3 py-2 shadow-lg shadow-black/25 transition-[left,top] duration-150"
+			style="left:{tip.x}%;top:{tip.y}%;transform:translate({tip.kiri
+				? 'calc(-100% - 12px)'
+				: '12px'},calc(-100% - 14px))"
+			aria-hidden="true"
+		>
+			<p class="text-sm leading-tight font-bold">Kecamatan {kAktif.nama}</p>
+			<p class="num mt-0.5 text-xs text-muted">{fmt(kAktif.kepadatan)} jiwa per km²</p>
+		</div>
+	{/if}
+</div>
 
 <style>
 	.piece {

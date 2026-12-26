@@ -28,7 +28,7 @@
 	{opsi}
 	label="Pilih tema warna"
 	onchange={ganti}
-	class="kicker h-11 rounded-full border border-line px-3 hover:border-ink data-[state=open]:border-ink"
+	class="kicker h-10 rounded-full border border-line px-3 hover:border-ink data-[state=open]:border-ink sm:h-11"
 >
 	{#snippet pemicu(o: Opsi | undefined)}
 		<IconPalette class="size-5 shrink-0" />
