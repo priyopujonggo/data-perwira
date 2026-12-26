@@ -4,7 +4,7 @@
 		"nama": "Produksi padi sawah",
 		"satuan": "ton",
 		"topik": "pertanian",
-		"deskripsi": "Produksi padi sawah (gabah kering giling) dalam ton, perkiraan dari laporan Dinas Pertanian. Pada 2022 sampai 2024 produksi per kecamatan hampir sepenuhnya mengikuti luas panen (hasil per hektare nyaris sama di semua kecamatan); baru pada 2025 hasil per hektare bervariasi antar kecamatan. Karena itu angka antar tahun dan antar kecamatan tidak sepenuhnya sebanding, dan kecamatan dengan luas panen kecil tidak otomatis kurang produktif.",
+		"deskripsi": "Produksi padi sawah per kecamatan. Hasil per hektare hampir sama di semua kecamatan pada 2022 sampai 2024 dan lebih beragam pada 2025; kemungkinan angka kecamatan diperkirakan dari luas panen dengan angka hasil yang sama (inferensi). Karena itu tidak bisa dipakai untuk membandingkan produktivitas antarkecamatan.",
 		"bpsVar": 65
 	},
 	"sumber": {
