@@ -14,6 +14,7 @@
 	import IconSchool from '~icons/material-symbols/school-rounded';
 	import IconHealth from '~icons/material-symbols/health-and-safety-rounded';
 	import IconGrass from '~icons/material-symbols/grass-rounded';
+	import IconFactory from '~icons/material-symbols/factory-rounded';
 	import IconPeople from '~icons/material-symbols/diversity-3-rounded';
 	import IconTopic from '~icons/material-symbols/category-rounded';
 	import IconDown from '~icons/material-symbols/keyboard-arrow-down-rounded';
@@ -46,6 +47,7 @@
 		{ id: 'pendidikan', label: 'Pendidikan', ikon: IconSchool },
 		{ id: 'kesehatan', label: 'Kesehatan', ikon: IconHealth },
 		{ id: 'pertanian', label: 'Pertanian', ikon: IconGrass },
+		{ id: 'ekonomi', label: 'Ekonomi', ikon: IconFactory },
 		{ id: 'lahan', label: 'Lahan', ikon: IconLand },
 		{ id: 'demografi', label: 'Demografi', ikon: IconPeople }
 	].filter((t) => topikList.includes(t.id));

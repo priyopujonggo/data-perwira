@@ -19,9 +19,120 @@ const berkas = import.meta.glob<Indikator>('./indikator/*.json', {
 	import: 'default'
 });
 
-export const semuaIndikator: Indikator[] = Object.values(berkas).sort((a, b) =>
+const indikatorDasar: Indikator[] = Object.values(berkas).sort((a, b) =>
 	a.meta.kode.localeCompare(b.meta.kode)
 );
+
+/**
+ * Indikator turunan: hasil bagi dua indikator dasar, dihitung saat build dan tidak disimpan di
+ * database. Hanya tahun yang tersedia di kedua indikator yang dihitung, dan kecamatan tanpa
+ * pembagi (mis. tidak punya sekolah) tidak ditampilkan.
+ */
+interface DefinisiRasio {
+	kode: string;
+	nama: string;
+	satuan: string;
+	atas: string;
+	bawah: string;
+	catatan: string;
+}
+
+const CATATAN_RASIO =
+	'Rata-rata gabungan negeri dan swasta; ini gambaran beban, bukan ukuran mutu pendidikan.';
+
+const definisiRasio: DefinisiRasio[] = [
+	{
+		kode: 'rasio_murid_guru_sd_mi',
+		nama: 'Murid per guru SD dan MI',
+		satuan: 'murid per guru',
+		atas: 'murid_sd_mi',
+		bawah: 'guru_sd_mi',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_murid_sekolah_sd_mi',
+		nama: 'Murid per sekolah SD dan MI',
+		satuan: 'murid per sekolah',
+		atas: 'murid_sd_mi',
+		bawah: 'sekolah_sd_mi',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_murid_guru_smp_mts',
+		nama: 'Murid per guru SMP dan MTs',
+		satuan: 'murid per guru',
+		atas: 'murid_smp_mts',
+		bawah: 'guru_smp_mts',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_murid_sekolah_smp_mts',
+		nama: 'Murid per sekolah SMP dan MTs',
+		satuan: 'murid per sekolah',
+		atas: 'murid_smp_mts',
+		bawah: 'sekolah_smp_mts',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_murid_guru_sma_smk_ma',
+		nama: 'Murid per guru SMA, SMK, dan MA',
+		satuan: 'murid per guru',
+		atas: 'murid_sma_smk_ma',
+		bawah: 'guru_sma_smk_ma',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_murid_sekolah_sma_smk_ma',
+		nama: 'Murid per sekolah SMA, SMK, dan MA',
+		satuan: 'murid per sekolah',
+		atas: 'murid_sma_smk_ma',
+		bawah: 'sekolah_sma_smk_ma',
+		catatan: CATATAN_RASIO
+	},
+	{
+		kode: 'rasio_guru_sekolah_tk_ra',
+		nama: 'Guru per sekolah TK dan RA',
+		satuan: 'guru per sekolah',
+		atas: 'guru_tk_ra',
+		bawah: 'sekolah_tk_ra',
+		catatan: 'Jumlah murid TK dan RA tidak tersedia, sehingga yang dihitung guru per sekolah.'
+	}
+];
+
+function hitungRasio(dasar: Indikator[], d: DefinisiRasio): Indikator | undefined {
+	const a = dasar.find((i) => i.meta.kode === d.atas);
+	const b = dasar.find((i) => i.meta.kode === d.bawah);
+	if (!a || !b) return undefined;
+	const data: Indikator['data'] = {};
+	const sumber: Indikator['sumber'] = {};
+	for (const th of Object.keys(a.data).filter((t) => t in b.data)) {
+		const baris: Record<string, number> = {};
+		for (const [kode, x] of Object.entries(a.data[th])) {
+			const y = b.data[th][kode];
+			if (y > 0) baris[kode] = Math.round((x / y) * 100) / 100;
+		}
+		if (Object.keys(baris).length === 0) continue;
+		data[th] = baris;
+		sumber[th] = `Dihitung dari ${[...new Set([a.sumber[th], b.sumber[th]])].join(' dan ')}`;
+	}
+	if (Object.keys(data).length === 0) return undefined;
+	return {
+		meta: {
+			kode: d.kode,
+			nama: d.nama,
+			satuan: d.satuan,
+			topik: a.meta.topik,
+			deskripsi: `${a.meta.nama} dibagi ${b.meta.nama.toLowerCase()}, hanya untuk tahun yang kedua datanya tersedia. Kecamatan tanpa pembagi tidak ditampilkan. ${d.catatan}`
+		},
+		sumber,
+		data
+	};
+}
+
+export const semuaIndikator: Indikator[] = [
+	...indikatorDasar,
+	...definisiRasio.map((d) => hitungRasio(indikatorDasar, d)).filter((i) => i !== undefined)
+];
 
 export const topikList: string[] = [...new Set(semuaIndikator.map((i) => slugify(i.meta.topik)))];
 
