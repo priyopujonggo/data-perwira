@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
 	import { SUMBER } from '#lib/data/kecamatan';
+	import { namaTopik, topikList } from '#lib/data/indikator';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import CariCepat from '#lib/components/CariCepat.svelte';
@@ -13,6 +14,8 @@
 	let { children }: LayoutProps = $props();
 	let cari = $state(false);
 	const polos = $derived(page.route.id?.startsWith('/kartu/') ?? false);
+
+	const linkFooter = 'text-muted hover:text-ink hover:underline underline-offset-4';
 </script>
 
 <svelte:head>
@@ -34,9 +37,9 @@
 {@render children()}
 
 {#if !polos}
-	<footer class="mt-8 bg-surface/80">
-		<div class="mx-auto max-w-[1200px] px-6 py-10">
-			<div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+	<footer class="mt-16 border-t border-line bg-surface">
+		<div class="mx-auto max-w-[1200px] px-6 pt-12 pb-8">
+			<div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
 				<div>
 					<a
 						href="{resolve('/')}#beranda"
@@ -45,32 +48,61 @@
 						<Logo />
 						Data Perwira
 					</a>
-					<p class="mt-2 text-sm text-muted">Data terbuka untuk warga Purbalingga</p>
+					<p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+						Data terbuka Kabupaten Purbalingga yang bisa dijelajahi per kecamatan, dengan peta dan
+						bagan yang mudah dibaca.
+					</p>
+					<p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+						Proyek independen, bukan situs resmi pemerintah daerah.
+					</p>
 				</div>
-				<nav class="flex flex-wrap gap-3 text-sm font-bold" aria-label="Tautan situs">
-					<a
-						href={resolve('/kartu')}
-						class="rounded-full border-2 border-ink px-5 py-2.5 whitespace-nowrap hover:bg-ink hover:text-paper"
-					>
-						Kartu bagikan
-					</a>
-					<a
-						href={resolve('/tentang')}
-						class="rounded-full border-2 border-ink px-5 py-2.5 whitespace-nowrap hover:bg-ink hover:text-paper"
-					>
-						Tentang data
-					</a>
-					<a
-						href={resolve('/lapor')}
-						class="rounded-full bg-signal px-5 py-2.5 whitespace-nowrap text-on-signal hover:brightness-110"
-					>
-						Lapor data keliru
-					</a>
+
+				<nav aria-label="Topik data">
+					<h2 class="text-sm font-bold">Topik</h2>
+					<ul class="mt-4 space-y-2.5 text-sm">
+						<li><a href="{resolve('/')}#kependudukan" class={linkFooter}>Kependudukan</a></li>
+						<li><a href="{resolve('/')}#wilayah" class={linkFooter}>Wilayah</a></li>
+						{#each topikList as t (t)}
+							<li>
+								<a href={resolve('/topik/[topik]', { topik: t })} class={linkFooter}>
+									{namaTopik(t)}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+
+				<nav aria-label="Tentang data">
+					<h2 class="text-sm font-bold">Data</h2>
+					<ul class="mt-4 space-y-2.5 text-sm">
+						<li><a href={resolve('/tentang')} class={linkFooter}>Tentang data dan sumbernya</a></li>
+						<li><a href={resolve('/kartu')} class={linkFooter}>Kartu bagikan</a></li>
+						<li>
+							<a
+								href="https://data.purbalinggakab.go.id/"
+								target="_blank"
+								rel="noopener noreferrer"
+								class={linkFooter}
+							>
+								Portal Satu Data resmi
+							</a>
+						</li>
+					</ul>
+				</nav>
+
+				<nav aria-label="Bantuan">
+					<h2 class="text-sm font-bold">Bantuan</h2>
+					<ul class="mt-4 space-y-2.5 text-sm">
+						<li><a href={resolve('/lapor')} class={linkFooter}>Lapor data keliru</a></li>
+					</ul>
 				</nav>
 			</div>
-			<div class="mt-8 flex flex-col gap-3 text-sm text-muted lg:flex-row lg:justify-between">
-				<p class="max-w-3xl leading-relaxed">Data: {SUMBER}</p>
-				<p>© 2026 Priyo Pujonggo · All rights reserved.</p>
+
+			<div
+				class="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-sm text-muted lg:flex-row lg:justify-between lg:gap-8"
+			>
+				<p class="max-w-3xl leading-relaxed">Sumber data: {SUMBER}</p>
+				<p class="shrink-0">© 2026 Priyo Pujonggo</p>
 			</div>
 		</div>
 	</footer>

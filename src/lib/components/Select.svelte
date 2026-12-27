@@ -38,7 +38,7 @@
 <Select.Root type="single" bind:value items={opsi} onValueChange={(v) => onchange?.(v)}>
 	<Select.Trigger
 		aria-label={label}
-		class="group inline-flex items-center justify-between gap-2 text-left transition-colors {kelas}"
+		class="group inline-flex items-center justify-between gap-2 rounded-card text-left transition-colors {kelas}"
 	>
 		{#if pemicu}
 			{@render pemicu(terpilih)}
@@ -51,7 +51,7 @@
 		<Select.Content
 			sideOffset={6}
 			align="start"
-			class="pop z-[70] border-2 border-ink bg-surface text-ink shadow-[6px_6px_0_0_var(--t-ink)]"
+			class="pop z-[70] rounded-card border-2 border-ink bg-surface text-ink shadow-[6px_6px_0_0_var(--t-ink)]"
 			style="min-width: var(--bits-select-anchor-width, 12rem)"
 		>
 			<Select.Viewport
@@ -61,7 +61,7 @@
 					<Select.Item
 						value={o.value}
 						label={o.label}
-						class="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-base font-semibold outline-none select-none data-[highlighted]:bg-signal data-[highlighted]:text-on-signal data-[selected]:text-signal data-[highlighted]:data-[selected]:text-on-signal"
+						class="flex cursor-pointer items-center gap-3 rounded-tile px-3 py-2.5 text-base font-semibold outline-none select-none data-[highlighted]:bg-signal data-[highlighted]:text-on-signal data-[selected]:text-signal data-[highlighted]:data-[selected]:text-on-signal"
 					>
 						{#snippet children({ selected })}
 							{#if tampil}

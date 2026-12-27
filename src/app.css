@@ -22,6 +22,11 @@
 	--color-on-signal: var(--t-on-signal);
 	--color-on-cobalt: var(--t-on-cobalt);
 	--color-on-iris: var(--t-on-iris);
+
+	/* Sudut membulat: tiga tingkat saja, dipakai lewat rounded-tile / rounded-card / rounded-panel */
+	--radius-tile: 6px; /* ubin kecil, lencana, tombol segmen */
+	--radius-card: 12px; /* pemilih, tombol, kotak statistik */
+	--radius-panel: 20px; /* panel dan kartu besar */
 }
 
 /*
