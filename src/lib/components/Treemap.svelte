@@ -70,6 +70,7 @@
 		background: var(--t-on-sun);
 		color: var(--t-sun);
 		border: 2px solid var(--t-sun);
+		border-radius: 6px;
 		transition:
 			background 150ms,
 			color 150ms;

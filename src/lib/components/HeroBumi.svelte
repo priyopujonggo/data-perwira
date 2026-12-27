@@ -4,7 +4,8 @@
 	import bumi from '#lib/data/bumi.json';
 	import { kecamatan, viewBox } from '#lib/data/kecamatan';
 
-	let { onselesai }: { onselesai?: () => void } = $props();
+	// tempat: elemen yang menandai di mana peta Purbalingga harus berhenti (tengahnya) dan seberapa besar
+	let { onselesai, tempat }: { onselesai?: () => void; tempat?: HTMLElement | null } = $props();
 	const dataBumi = bumi;
 	const [, , W, H] = viewBox;
 	// pusat & lebar Purbalingga (derajat, perkiraan) untuk menempelkan peta ke bola dunia
@@ -90,17 +91,23 @@
 			const zoom = halus(2, 7.5, t);
 			const potong = halus(7.6, 9.6, t);
 			const angkat = halus(9.6, 10.8, t);
-			const lebarAkhir = Math.min(w * (w < 768 ? 0.6 : 0.3), h * 0.5);
-			const r0 = Math.min(w * 0.46, h * 0.44);
+			// posisi akhir peta: tengah elemen penanda bila ada, kalau tidak pakai perkiraan dari ukuran kanvas
+			let ox = w * (w < 768 ? 0.5 : 0.68);
+			let oy = h * (w < 768 ? 0.6 : 0.5);
+			let lebarAkhir = Math.min(w * (w < 768 ? 0.6 : 0.3), h * 0.5);
+			if (tempat) {
+				const rt = tempat.getBoundingClientRect();
+				const rk = kanvas.getBoundingClientRect();
+				ox = rt.left - rk.left + rt.width / 2;
+				oy = rt.top - rk.top + rt.height / 2;
+				lebarAkhir = Math.min(rt.width * 0.8, rt.height * 0.92);
+			}
+			const r0 = Math.min(w * 0.46, h * 0.44, ox, w - ox);
 			const r1 = lebarAkhir / (LEBAR * RAD);
 			const R = r0 * Math.pow(r1 / r0, zoom);
 			const arah = halus(0, 3.5, t);
 			const lon0 = 20 + (LON - 20) * arah;
 			const lat0 = 12 + (LAT - 12) * arah;
-			// di layar lebar bumi digeser ke kanan supaya judul tetap terbaca
-			// di layar sempit judul di atas dan kartu angka di bawah, bumi di tengah
-			const ox = w * (w < 768 ? 0.5 : 0.68);
-			const oy = h * (w < 768 ? 0.6 : 0.5);
 			const s0 = Math.sin(lat0 * RAD),
 				c0 = Math.cos(lat0 * RAD);
 
@@ -286,7 +293,7 @@
 
 <canvas
 	bind:this={kanvas}
-	class="latar-bumi pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(100svh,900px)] w-full"
+	class="latar-bumi pointer-events-none absolute inset-x-0 top-0 -z-10 h-full w-full"
 	aria-hidden="true"
 ></canvas>
 
