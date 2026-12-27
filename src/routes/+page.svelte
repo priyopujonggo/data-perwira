@@ -450,7 +450,7 @@
 					{@attach muncul({ jenis: 'zoom', delay: 200 })}
 					class="rounded-panel border-2 border-ink bg-surface p-6"
 				>
-					<p class="kicker inline-block rounded-tile bg-cobalt px-2 py-0.5 text-on-cobalt">
+					<p class="inline-block rounded-tile bg-surface px-2 py-0.5 text-sm text-muted">
 						Kepadatan
 					</p>
 					<p class="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">
@@ -500,7 +500,7 @@
 			<h2 class="text-[clamp(36px,8vw,104px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
 				<span
 					{@attach muncul({ jenis: 'sapu' })}
-					class="inline-block rounded-card bg-iris px-4 py-1 text-on-iris"
+					class="inline-block rounded-card bg-signal px-4 py-1 text-on-signal"
 				>
 					Perubahan
 				</span>
@@ -558,7 +558,7 @@
 						{@attach muncul({ jenis: 'zoom', delay: 200 })}
 						class="rounded-panel border-2 border-ink bg-surface p-6"
 					>
-						<p class="kicker inline-block rounded-tile bg-iris px-2 py-0.5 text-on-iris">
+						<p class="inline-block rounded-tile bg-surface px-2 py-0.5 text-sm text-muted">
 							{periode.dari} → {periode.ke}
 						</p>
 						<p class="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em]">

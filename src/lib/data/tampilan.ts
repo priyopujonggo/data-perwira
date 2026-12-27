@@ -3,13 +3,13 @@
  * memang salah bentuk (rasio bukan jumlah, fasilitas lebih enak dibaca di peta). Aturan dicocokkan
  * dari awal kode indikator; yang tidak cocok memakai balok isometrik.
  */
-export type JenisBagan = 'bar' | 'lolipop' | 'peta' | 'titik';
+export type JenisBagan = 'bar' | 'peringkat' | 'peta' | 'titik';
 
 const aturan: [RegExp, JenisBagan][] = [
 	[/^rasio_/, 'titik'],
 	[/^(sekolah_|puskesmas|pustu|industri_perusahaan|koperasi_)/, 'peta'],
 	[/^(murid_|padi_|penduduk|lahan_)/, 'bar'],
-	[/^(guru_|jagung_|ubi_|sapi_|kambing_|nakes_|industri_tenaga|kelahiran|kematian)/, 'lolipop']
+	[/^(guru_|jagung_|ubi_|sapi_|kambing_|nakes_|industri_tenaga|kelahiran|kematian)/, 'peringkat']
 ];
 
 export const jenisBagan = (kode: string): JenisBagan =>

@@ -2,7 +2,7 @@
 	import type { PageProps } from './$types';
 	import BarNilai from '#lib/components/BarNilai.svelte';
 	import DotPlot from '#lib/components/DotPlot.svelte';
-	import Lolipop from '#lib/components/Lolipop.svelte';
+	import TabelPeringkat from '#lib/components/TabelPeringkat.svelte';
 	import PetaSebaran from '#lib/components/PetaSebaran.svelte';
 	import TrenIndikator from '#lib/components/TrenIndikator.svelte';
 	import Select from '#lib/components/Select.svelte';
@@ -136,8 +136,8 @@
 							<DotPlot {baris} satuan={i.meta.satuan} nama={i.meta.nama} desimal={des} />
 						{:else if jenis === 'peta'}
 							<PetaSebaran {baris} satuan={i.meta.satuan} nama={i.meta.nama} desimal={des} />
-						{:else if jenis === 'lolipop'}
-							<Lolipop {baris} satuan={i.meta.satuan} nama={i.meta.nama} desimal={des} />
+						{:else if jenis === 'peringkat'}
+							<TabelPeringkat indikator={i} tahun={th} desimal={des} />
 						{:else}
 							<BarNilai {baris} satuan={i.meta.satuan} nama={i.meta.nama} desimal={des} />
 						{/if}

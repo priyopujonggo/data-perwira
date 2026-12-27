@@ -14,5 +14,6 @@
 		"scripts/**/*.ts",
 		"drizzle.config.ts",
 		"vite.config.ts"
-	]
+	],
+	"exclude": ["src/service-worker"]
 }

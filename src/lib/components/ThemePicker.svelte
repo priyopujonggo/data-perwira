@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Select from './Select.svelte';
-	import { themes, TEMA_AWAL, adaTema } from '#lib/themes';
+	import { themes, TEMA_AWAL, adaTema, selaraskanWarnaBrowser } from '#lib/themes';
 	import IconPalette from '~icons/material-symbols/palette-rounded';
 
 	type Opsi = { value: string; label: string };
@@ -11,10 +11,12 @@
 	$effect(() => {
 		const t = document.documentElement.dataset.theme ?? '';
 		tema = adaTema(t) ? t : TEMA_AWAL;
+		selaraskanWarnaBrowser();
 	});
 
 	function ganti(id: string) {
 		document.documentElement.dataset.theme = id;
+		selaraskanWarnaBrowser();
 		try {
 			localStorage.setItem('theme', id);
 		} catch {
