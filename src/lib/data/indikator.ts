@@ -96,6 +96,15 @@ const definisiRasio: DefinisiRasio[] = [
 		atas: 'guru_tk_ra',
 		bawah: 'sekolah_tk_ra',
 		catatan: 'Jumlah murid TK dan RA tidak tersedia, sehingga yang dihitung guru per sekolah.'
+	},
+	{
+		kode: 'rasio_tenaga_kerja_perusahaan_industri',
+		nama: 'Tenaga kerja per perusahaan industri',
+		satuan: 'orang per perusahaan',
+		atas: 'industri_tenaga_kerja',
+		bawah: 'industri_perusahaan',
+		catatan:
+			'Menunjukkan skala rata-rata satu perusahaan, bukan jumlah pekerja di kecamatan itu. Di kecamatan dengan sedikit perusahaan, satu pabrik besar bisa menaikkan rata-rata.'
 	}
 ];
 

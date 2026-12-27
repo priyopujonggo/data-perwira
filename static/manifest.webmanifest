@@ -1,0 +1,30 @@
+{
+	"id": "/",
+	"name": "Data Perwira: Data Terbuka Purbalingga",
+	"short_name": "Data Perwira",
+	"description": "Data terbuka Kabupaten Purbalingga per kecamatan, dengan peta dan bagan yang bisa dijelajahi.",
+	"lang": "id",
+	"dir": "ltr",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "any",
+	"background_color": "#2b2926",
+	"theme_color": "#2b2926",
+	"categories": ["education", "reference"],
+	"icons": [
+		{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{
+			"src": "/icons/maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	],
+	"shortcuts": [
+		{ "name": "Kependudukan", "url": "/#kependudukan" },
+		{ "name": "Pendidikan", "url": "/topik/pendidikan" },
+		{ "name": "Kartu bagikan", "url": "/kartu" }
+	]
+}
